@@ -1,0 +1,30 @@
+
+
+
+
+
+
+
+
+name: autosalon-javafx
+services:
+  autosalon-db:
+    image: postgres:18
+    container_name: autosalon-db
+    environment:
+      POSTGRES_DB: autosalon
+      POSTGRES_USER: autosalon_app
+      POSTGRES_PASSWORD: autosalon_app
+    ports:
+      - "55433:5432"
+    volumes:
+      - autosalon-data:/var/lib/postgresql
+      - ../KR1-console/sql/02_schema_and_data.sql:/docker-entrypoint-initdb.d/02_schema_and_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autosalon_app -d autosalon"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  autosalon-data:

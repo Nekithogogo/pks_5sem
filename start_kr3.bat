@@ -1,2 +1,2 @@
 @echo off
-call "%~dp0PKS_SEM_5-main\autosalon-backend\start.bat"
+call "%~dp0KR3-backend\start.bat"
