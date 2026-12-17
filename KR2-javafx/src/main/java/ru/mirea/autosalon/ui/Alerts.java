@@ -16,23 +16,12 @@ import ru.mirea.autosalon.exception.EntityNotFoundException;
 import ru.mirea.autosalon.exception.ExportException;
 import ru.mirea.autosalon.exception.ValidationException;
 
- 
-
-
-
-
-
 public final class Alerts {
-
     private static final Logger LOG = LoggerFactory.getLogger(Alerts.class);
     private static final double CONTENT_WIDTH = 520;
 
     private Alerts() {
     }
-
-     
-
-
 
     public static void showError(Window owner, String action, Throwable error) {
         Alert alert = create(Alert.AlertType.ERROR, owner, action, kindOf(error), messageOf(error));
@@ -43,7 +32,6 @@ public final class Alerts {
         create(Alert.AlertType.INFORMATION, owner, title, header, text).showAndWait();
     }
 
-     
     public static boolean confirm(Window owner, String title, String header, String text, String actionText) {
         Alert alert = create(Alert.AlertType.CONFIRMATION, owner, title, header, text);
         ButtonType action = new ButtonType(actionText, ButtonBar.ButtonData.OK_DONE);
@@ -53,7 +41,6 @@ public final class Alerts {
         return alert.showAndWait().filter(button -> button == action).isPresent();
     }
 
-     
     public static String kindOf(Throwable error) {
         if (error instanceof ValidationException) {
             return "Некорректные данные";
@@ -76,7 +63,6 @@ public final class Alerts {
         return "Непредвиденная ошибка";
     }
 
-     
     public static String messageOf(Throwable error) {
         if (!(error instanceof AutosalonException)) {
             LOG.error("Непредвиденная ошибка", error);
@@ -94,10 +80,10 @@ public final class Alerts {
         }
         alert.setTitle(title);
         alert.setHeaderText(header);
-         
+
         Label content = new Label(text);
         content.setWrapText(true);
-         
+
         content.setPrefWidth(CONTENT_WIDTH);
         content.setMaxWidth(CONTENT_WIDTH);
         content.setMinHeight(Region.USE_PREF_SIZE);

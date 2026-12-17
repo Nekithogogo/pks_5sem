@@ -2,16 +2,7 @@ package ru.mirea.autosalon.model;
 
 import java.util.Objects;
 
-/**
- * Базовый класс всех сущностей предметной области.
- * <p>
- * Хранит идентификатор (первичный ключ в базе данных) и задаёт общее правило
- * сравнения объектов: две сущности одного типа равны, если у них одинаковый ID.
- * Метод {@link #getDisplayName()} абстрактный: каждая сущность сама решает,
- * как кратко описать себя пользователю (полиморфизм).
- */
 public abstract class BaseEntity {
-
     private Long id;
 
     protected BaseEntity() {
@@ -29,7 +20,6 @@ public abstract class BaseEntity {
         this.id = id;
     }
 
-    /** Краткое описание объекта для вывода в консоль (например, в списках выбора). */
     public abstract String getDisplayName();
 
     @Override

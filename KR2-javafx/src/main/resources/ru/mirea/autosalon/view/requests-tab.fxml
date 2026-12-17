@@ -18,12 +18,10 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="ru.mirea.autosalon.controller.RequestsController"
       styleClass="tab-content" spacing="10">
 
-    
     <HBox styleClass="toolbar" spacing="8" alignment="CENTER_LEFT">
         <Button text="Добавить" onAction="#handleAdd" styleClass="button-primary"/>
         <Button fx:id="editButton" text="Изменить" onAction="#handleEdit"/>
@@ -36,7 +34,6 @@
         <Label fx:id="countLabel" styleClass="muted"/>
     </HBox>
 
-    
     <VBox styleClass="filter-panel" spacing="8">
         <FlowPane hgap="10" vgap="8" alignment="CENTER_LEFT">
             <TextField fx:id="searchField" prefWidth="320"
@@ -81,7 +78,6 @@
             </columns>
         </TableView>
 
-        
         <ScrollPane fitToWidth="true" styleClass="details-scroll">
             <VBox styleClass="details-panel" spacing="10">
                 <Label fx:id="detailsTitle" styleClass="details-title"/>

@@ -8,12 +8,6 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.UUID;
 
- 
-
-
-
-
-
 @Entity
 @Table(name = "audit_event")
 public class AuditEvent {

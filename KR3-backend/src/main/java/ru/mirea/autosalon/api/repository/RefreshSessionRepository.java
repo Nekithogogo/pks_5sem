@@ -16,8 +16,6 @@ public interface RefreshSessionRepository extends JpaRepository<RefreshSession, 
 
     List<RefreshSession> findAllByUserIdAndRevokedAtIsNull(UUID userId);
 
-    long deleteByExpiresAtBefore(Instant threshold);
-
     default void revokeAllForUser(UUID userId, Instant now) {
         findAllByUserIdAndRevokedAtIsNull(userId).forEach(session -> session.setRevokedAt(now));
     }

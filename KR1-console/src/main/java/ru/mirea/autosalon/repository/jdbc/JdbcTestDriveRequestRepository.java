@@ -16,13 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * JDBC-реализация хранилища заявок на тест-драйв (таблица {@code test_drive_requests}).
- * Заявки читаются одним запросом с JOIN вместе с данными клиента и автомобиля.
- */
 public class JdbcTestDriveRequestRepository extends AbstractJdbcRepository implements TestDriveRequestRepository {
-
-    /** Заявка + клиент (client_id -> clients.id) + автомобиль (car_id -> cars.id). */
     private static final String SELECT_REQUESTS = """
             SELECT r.id, r.scheduled_at, r.duration_minutes, r.status, r.comment, r.created_at, r.updated_at,
                    c.id AS client_id, c.full_name AS client_full_name, c.phone AS client_phone,
@@ -164,10 +158,6 @@ public class JdbcTestDriveRequestRepository extends AbstractJdbcRepository imple
                 "поиск заявок по дате тест-драйва");
     }
 
-    /**
-     * Шаблон для LIKE «содержит текст»: %текст%. Символы % и _ из ввода пользователя экранируются,
-     * чтобы они искались как обычные символы, а не работали как подстановочные знаки.
-     */
     private static String containsPattern(String text) {
         String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
         return "%" + escaped + "%";

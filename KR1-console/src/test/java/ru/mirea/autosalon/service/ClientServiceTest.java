@@ -21,7 +21,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ClientServiceTest {
-
     private static final LocalDate TODAY = LocalDate.of(2026, 10, 5);
 
     private InMemoryClientRepository clientRepository;

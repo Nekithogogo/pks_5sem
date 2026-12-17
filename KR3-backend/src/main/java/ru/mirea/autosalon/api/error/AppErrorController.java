@@ -17,15 +17,8 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 
- 
-
-
-
-
-
 @RestController
 public class AppErrorController implements ErrorController {
-
     private static final Set<Integer> DEDICATED_HTML_CODES = Set.of(
             400, 401, 403, 404, 405, 408, 409, 410, 413, 415, 422, 429,
             500, 502, 503, 504
@@ -60,7 +53,6 @@ public class AppErrorController implements ErrorController {
                 ));
     }
 
-     
     private int resolveStatus(HttpServletRequest request) {
         Object value = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         if (value instanceof Integer integer) {
@@ -74,15 +66,10 @@ public class AppErrorController implements ErrorController {
         }
     }
 
-     
     private String resolveOriginalPath(HttpServletRequest request) {
         Object value = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
         return value == null ? request.getRequestURI() : String.valueOf(value);
     }
-
-     
-
-
 
     private boolean wantsHtml(HttpServletRequest request, String originalPath) {
         if (originalPath != null && originalPath.startsWith("/api/")) {
@@ -93,7 +80,6 @@ public class AppErrorController implements ErrorController {
         return accept != null && accept.contains(MediaType.TEXT_HTML_VALUE);
     }
 
-     
     private String pageFor(int status) {
         if (DEDICATED_HTML_CODES.contains(status)) {
             return String.valueOf(status);

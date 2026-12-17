@@ -6,7 +6,6 @@ import ru.mirea.autosalon.api.error.BadRequestException;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
- 
 class PasswordPolicyTest {
     private final PasswordPolicy policy = new PasswordPolicy();
 

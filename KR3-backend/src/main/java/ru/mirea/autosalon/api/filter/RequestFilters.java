@@ -1,16 +1,76 @@
 package ru.mirea.autosalon.api.filter;
-import org.springframework.data.jpa.domain.Specification; import ru.mirea.autosalon.api.domain.*; import java.util.*; import jakarta.persistence.criteria.Predicate;
-public final class RequestFilters { private RequestFilters(){}
- public record Filter(String text,UUID carId,RequestStatus status,Boolean callback,RequestPriority priority,String tag,Boolean archived,Integer durationMin,Integer durationMax){}
- public static Specification<TestDriveRequest> from(Filter f){return (r,q,cb)->{
-  List<Predicate> p=new ArrayList<>();q.distinct(true);
-  if(f.archived()!=null)p.add(cb.equal(r.get("archived"),f.archived()));
-  if(f.carId()!=null)p.add(cb.equal(r.get("car").get("publicId"),f.carId()));
-  if(f.status()!=null)p.add(cb.equal(r.get("status"),f.status())); if(f.callback()!=null)p.add(cb.equal(r.get("callbackRequested"),f.callback()));
-  if(f.priority()!=null)p.add(cb.equal(r.get("priority"),f.priority()));
-  if(f.durationMin()!=null)p.add(cb.ge(r.get("durationMinutes"),f.durationMin()));if(f.durationMax()!=null)p.add(cb.le(r.get("durationMinutes"),f.durationMax()));
-  if(f.tag()!=null&&!f.tag().isBlank())p.add(cb.equal(cb.lower(r.joinSet("tags")),f.tag().strip().toLowerCase(Locale.ROOT)));
-  if(f.text()!=null&&!f.text().isBlank()){String s="%"+f.text().strip().toLowerCase(Locale.ROOT).replace("\\","\\\\").replace("%","\\%").replace("_","\\_")+"%";
-   p.add(cb.or(cb.like(cb.lower(r.get("externalId")),s,'\\'),cb.like(cb.lower(r.get("client").get("fullName")),s,'\\'),cb.like(cb.lower(r.get("client").get("phone")),s,'\\'),cb.like(cb.lower(r.get("car").get("brand")),s,'\\'),cb.like(cb.lower(r.get("car").get("model")),s,'\\'),cb.like(cb.lower(r.get("car").get("vin")),s,'\\')));}
-  return cb.and(p.toArray(Predicate[]::new));};}
+
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
+import jakarta.persistence.criteria.Subquery;
+import org.springframework.data.jpa.domain.Specification;
+import ru.mirea.autosalon.api.domain.RequestPriority;
+import ru.mirea.autosalon.api.domain.RequestStatus;
+import ru.mirea.autosalon.api.domain.TestDriveRequest;
+import ru.mirea.autosalon.api.error.BadRequestException;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+public final class RequestFilters {
+    private RequestFilters() {
+    }
+
+    public record Filter(
+            String q,
+            UUID carId,
+            RequestStatus status,
+            Boolean callback,
+            RequestPriority priority,
+            String tag,
+            String archived,
+            Integer durationMin,
+            Integer durationMax) {
+        public Boolean archivedValue() {
+            if (archived == null || archived.equals("false")) return false;
+            if (archived.equals("true")) return true;
+            if (archived.equals("all")) return null;
+            throw new BadRequestException("archived: true, false или all");
+        }
+    }
+
+    public static Specification<TestDriveRequest> from(Filter filter) {
+        Boolean archived = filter.archivedValue();
+        return (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            if (archived != null) predicates.add(cb.equal(root.get("archived"), archived));
+            if (filter.carId() != null) predicates.add(cb.equal(root.get("car").get("publicId"), filter.carId()));
+            if (filter.status() != null) predicates.add(cb.equal(root.get("status"), filter.status()));
+            if (filter.callback() != null) predicates.add(cb.equal(root.get("callbackRequested"), filter.callback()));
+            if (filter.priority() != null) predicates.add(cb.equal(root.get("priority"), filter.priority()));
+            if (filter.durationMin() != null) predicates.add(cb.ge(root.get("durationMinutes"), filter.durationMin()));
+            if (filter.durationMax() != null) predicates.add(cb.le(root.get("durationMinutes"), filter.durationMax()));
+            if (filter.tag() != null && !filter.tag().isBlank()) {
+                String tag = filter.tag().strip().toLowerCase(Locale.ROOT);
+                Subquery<Long> withTag = query.subquery(Long.class);
+                Root<TestDriveRequest> tagged = withTag.from(TestDriveRequest.class);
+                Join<TestDriveRequest, String> tags = tagged.joinSet("tags");
+                withTag.select(tagged.get("id")).where(cb.equal(tagged, root), cb.equal(cb.lower(tags), tag));
+                predicates.add(cb.exists(withTag));
+            }
+            if (filter.q() != null && !filter.q().isBlank()) {
+                String pattern = "%" + escapeLike(filter.q().strip().toLowerCase(Locale.ROOT)) + "%";
+                predicates.add(cb.or(
+                        cb.like(cb.lower(root.get("externalId")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("client").get("fullName")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("client").get("phone")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("car").get("brand")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("car").get("model")), pattern, '\\'),
+                        cb.like(cb.lower(root.get("car").get("vin")), pattern, '\\')));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+    }
+
+    private static String escapeLike(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
 }

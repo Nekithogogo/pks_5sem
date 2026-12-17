@@ -3,11 +3,7 @@ package ru.mirea.autosalon.ui;
 import ru.mirea.autosalon.repository.DatabaseTable;
 import ru.mirea.autosalon.repository.jdbc.DatabaseTableRepository;
 
-/**
- * Меню «Вывести таблицы базы данных»: содержимое таблиц и их структура (столбцы, ключи, ограничения).
- */
 public class DatabaseTablesMenu extends AbstractMenu {
-
     private final DatabaseTableRepository tableRepository;
 
     public DatabaseTablesMenu(ConsoleInput input, DatabaseTableRepository tableRepository) {

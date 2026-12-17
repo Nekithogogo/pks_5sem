@@ -11,16 +11,7 @@ import ru.mirea.autosalon.exception.ValidationException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Базовый класс всех меню. Реализует общий цикл: показать пункты -> прочитать выбор ->
- * выполнить действие -> вернуться в это же меню. Пункт 0 закрывает меню.
- * <p>
- * Подклассы добавляют свои пункты через {@link #addItem} и могут переопределить заголовок
- * и подпись пункта 0 (полиморфизм: так делает {@link MainMenu}).
- * Здесь же централизованно обрабатываются все ошибки, поэтому программа не завершается аварийно.
- */
 public abstract class AbstractMenu {
-
     protected final ConsoleInput input;
     private final String title;
     private final List<MenuItem> items = new ArrayList<>();
@@ -34,7 +25,6 @@ public abstract class AbstractMenu {
         items.add(new MenuItem(itemTitle, action));
     }
 
-    /** Подпись пункта 0. */
     protected String getExitTitle() {
         return "Назад";
     }
@@ -60,7 +50,6 @@ public abstract class AbstractMenu {
         }
     }
 
-    /** Выполняет действие пункта меню и превращает любое исключение в понятное сообщение. */
     private void execute(MenuItem item) {
         try {
             item.getAction().run();

@@ -4,13 +4,7 @@ import ru.mirea.autosalon.util.Formats;
 
 import java.time.LocalDateTime;
 
- 
-
-
-
-
 public class TestDriveRequest extends BaseEntity {
-
     private Client client;
     private Car car;
     private LocalDateTime scheduledAt;
@@ -23,7 +17,6 @@ public class TestDriveRequest extends BaseEntity {
     public TestDriveRequest() {
     }
 
-     
     public TestDriveRequest(Client client, Car car, LocalDateTime scheduledAt, int durationMinutes, String comment) {
         this.client = client;
         this.car = car;
@@ -33,7 +26,6 @@ public class TestDriveRequest extends BaseEntity {
         this.status = TestDriveStatus.NEW;
     }
 
-     
     public TestDriveRequest(Long id, Client client, Car car, LocalDateTime scheduledAt, int durationMinutes,
                             TestDriveStatus status, String comment, LocalDateTime createdAt,
                             LocalDateTime updatedAt) {
@@ -48,7 +40,6 @@ public class TestDriveRequest extends BaseEntity {
         this.updatedAt = updatedAt;
     }
 
-     
     public LocalDateTime getEndAt() {
         return scheduledAt.plusMinutes(durationMinutes);
     }
@@ -57,7 +48,6 @@ public class TestDriveRequest extends BaseEntity {
         return status != null && status.isActive();
     }
 
-     
     public boolean overlaps(LocalDateTime start, LocalDateTime end) {
         return scheduledAt.isBefore(end) && start.isBefore(getEndAt());
     }

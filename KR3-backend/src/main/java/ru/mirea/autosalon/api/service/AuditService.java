@@ -19,7 +19,6 @@ import ru.mirea.autosalon.api.web.RequestMetadata;
 import java.util.Map;
 import java.util.UUID;
 
- 
 @Service
 public class AuditService {
     private final AuditEventRepository events;
@@ -32,9 +31,6 @@ public class AuditService {
         this.metadata = metadata;
     }
 
-     
-
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void record(String eventType, String entityType, UUID entityId,
                        String summary, Map<String, ?> safeDetails) {
@@ -43,7 +39,6 @@ public class AuditService {
                 eventType, entityType, entityId, summary, safeDetails);
     }
 
-     
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordAs(UUID actorId, String actorEmail, String eventType, String entityType,
                          UUID entityId, String summary, Map<String, ?> safeDetails) {
@@ -65,7 +60,6 @@ public class AuditService {
                 metadata.correlationId(), metadata.ipAddress(), metadata.userAgent(), json));
     }
 
-     
     @Transactional(readOnly = true)
     public Page<AuditResponse> search(String query, Pageable pageable) {
         String normalized = query == null ? "" : query.trim().toLowerCase();

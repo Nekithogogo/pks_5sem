@@ -6,9 +6,17 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.security.test.context.support.WithMockUser;
-import ru.mirea.autosalon.api.domain.*;
-import ru.mirea.autosalon.api.repository.*;
-import ru.mirea.autosalon.api.service.AutosalonService;
+import ru.mirea.autosalon.api.domain.Car;
+import ru.mirea.autosalon.api.domain.CarStatus;
+import ru.mirea.autosalon.api.domain.Client;
+import ru.mirea.autosalon.api.domain.RequestPriority;
+import ru.mirea.autosalon.api.domain.RequestStatus;
+import ru.mirea.autosalon.api.domain.TestDriveRequest;
+import ru.mirea.autosalon.api.filter.RequestFilters;
+import ru.mirea.autosalon.api.repository.CarRepository;
+import ru.mirea.autosalon.api.repository.ClientRepository;
+import ru.mirea.autosalon.api.repository.RequestRepository;
+import ru.mirea.autosalon.api.service.RequestService;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -29,13 +37,13 @@ class CsvImportTest {
     @Autowired ClientRepository clients;
     @Autowired CarRepository cars;
     @Autowired RequestRepository requests;
-    @Autowired AutosalonService service;
+    @Autowired RequestService service;
 
     @Test
     void previewRejectsUnavailableCarAndDoesNotWrite() {
-        Fixture f = fixture("IN_SERVICE");
+        Fixture data = fixture("IN_SERVICE");
         long before = requests.count();
-        var preview = csv.preview(file(HEADER + row("NEW-" + UUID.randomUUID(), f, f.time(), "описание")), "CREATE_ONLY");
+        var preview = csv.preview(file(HEADER + row("NEW-" + UUID.randomUUID(), data, data.time(), "описание")), "CREATE_ONLY");
         assertThat(preview.valid()).isZero();
         assertThat(preview.invalid()).isEqualTo(1);
         assertThat(preview.errors().getFirst().message()).contains("недоступен");
@@ -44,9 +52,9 @@ class CsvImportTest {
 
     @Test
     void previewDetectsOverlapsInsideOneFile() {
-        Fixture f = fixture("AVAILABLE");
-        String rows = row("FIRST-" + UUID.randomUUID(), f, f.time(), "one")
-                + row("SECOND-" + UUID.randomUUID(), f, f.time().plusMinutes(5), "two");
+        Fixture data = fixture("AVAILABLE");
+        String rows = row("FIRST-" + UUID.randomUUID(), data, data.time(), "one")
+                + row("SECOND-" + UUID.randomUUID(), data, data.time().plusMinutes(5), "two");
         var preview = csv.preview(file(HEADER + rows), "CREATE_ONLY");
         assertThat(preview.valid()).isEqualTo(1);
         assertThat(preview.invalid()).isEqualTo(1);
@@ -55,34 +63,34 @@ class CsvImportTest {
 
     @Test
     void cancellationFreesLimitAndTimeForFollowingRow() {
-        Fixture f = fixture("AVAILABLE");
+        Fixture data = fixture("AVAILABLE");
         String cancelled = "CANCEL-" + UUID.randomUUID();
-        seedRequest(f, cancelled, f.time());
-        seedRequest(f, "OTHER-" + UUID.randomUUID(), f.time().plusHours(1));
-        seedRequest(f, "OTHER-" + UUID.randomUUID(), f.time().plusHours(2));
+        seedRequest(data, cancelled, data.time());
+        seedRequest(data, "OTHER-" + UUID.randomUUID(), data.time().plusHours(1));
+        seedRequest(data, "OTHER-" + UUID.randomUUID(), data.time().plusHours(2));
         String created = "REPLACEMENT-" + UUID.randomUUID();
-        var input = file(HEADER + row(cancelled, f, f.time(), "cancel").replace(",NEW,", ",CANCELLED,")
-                + row(created, f, f.time(), "new"));
+        var input = file(HEADER + row(cancelled, data, data.time(), "cancel").replace(",NEW,", ",CANCELLED,")
+                + row(created, data, data.time(), "new"));
 
         var preview = csv.preview(input, "UPSERT");
         assertThat(preview.valid()).isEqualTo(2);
         assertThat(preview.invalid()).isZero();
-        assertThat(requests.findByExternalIdIgnoreCase(cancelled).orElseThrow().status).isEqualTo(RequestStatus.NEW);
+        assertThat(requests.findByExternalIdIgnoreCase(cancelled).orElseThrow().getStatus()).isEqualTo(RequestStatus.NEW);
         var result = csv.apply(input, "UPSERT");
         assertThat(result.updated()).isEqualTo(1);
         assertThat(result.created()).isEqualTo(1);
         assertThat(result.skipped()).isZero();
-        assertThat(requests.findByExternalIdIgnoreCase(cancelled).orElseThrow().status).isEqualTo(RequestStatus.CANCELLED);
+        assertThat(requests.findByExternalIdIgnoreCase(cancelled).orElseThrow().getStatus()).isEqualTo(RequestStatus.CANCELLED);
         assertThat(requests.findByExternalIdIgnoreCase(created)).isPresent();
     }
 
     @Test
     void invalidCancellationDoesNotFreeSlot() {
-        Fixture f = fixture("AVAILABLE");
+        Fixture data = fixture("AVAILABLE");
         String existing = "EXISTING-" + UUID.randomUUID();
-        seedRequest(f, existing, f.time());
-        var input = file(HEADER + row(existing, f, f.time(), "invalid").replace(",NEW,", ",NO_SHOW,")
-                + row("NEW-" + UUID.randomUUID(), f, f.time(), "new"));
+        seedRequest(data, existing, data.time());
+        var input = file(HEADER + row(existing, data, data.time(), "invalid").replace(",NEW,", ",NO_SHOW,")
+                + row("NEW-" + UUID.randomUUID(), data, data.time(), "new"));
         var preview = csv.preview(input, "UPSERT");
         assertThat(preview.valid()).isZero();
         assertThat(preview.invalid()).isEqualTo(2);
@@ -90,13 +98,13 @@ class CsvImportTest {
 
     @Test
     void rescheduledRowFreesOldTimeButOccupiesNewTime() {
-        Fixture f = fixture("AVAILABLE");
+        Fixture data = fixture("AVAILABLE");
         String existing = "MOVED-" + UUID.randomUUID();
-        seedRequest(f, existing, f.time());
+        seedRequest(data, existing, data.time());
         String newId = "NEW-" + UUID.randomUUID();
-        var input = file(HEADER + row(existing, f, f.time().plusHours(2), "moved")
-                + row(newId, f, f.time(), "old time")
-                + row("CONFLICT-" + UUID.randomUUID(), f, f.time().plusHours(2), "conflict"));
+        var input = file(HEADER + row(existing, data, data.time().plusHours(2), "moved")
+                + row(newId, data, data.time(), "old time")
+                + row("CONFLICT-" + UUID.randomUUID(), data, data.time().plusHours(2), "conflict"));
         var preview = csv.preview(input, "UPSERT");
         assertThat(preview.valid()).isEqualTo(2);
         assertThat(preview.invalid()).isEqualTo(1);
@@ -108,22 +116,22 @@ class CsvImportTest {
 
     @Test
     void exportedFormulaLikeFieldsRoundTripInUpsert() throws Exception {
-        Fixture f = fixture("AVAILABLE");
+        Fixture data = fixture("AVAILABLE");
         String externalId = "-ROUND-" + UUID.randomUUID();
         String comment = "'=начинается с апострофа";
         TestDriveRequest request = new TestDriveRequest();
-        request.externalId = externalId;
-        request.client = f.client();
-        request.car = f.car();
-        request.scheduledAt = f.time();
-        request.durationMinutes = 30;
-        request.status = RequestStatus.NEW;
-        request.priority = RequestPriority.MEDIUM;
-        request.comment = comment;
-        request.tags.add("alpha|beta");
-        request.tags.add("path\\name");
+        request.setExternalId(externalId);
+        request.setClient(data.client());
+        request.setCar(data.car());
+        request.setScheduledAt(data.time());
+        request.setDurationMinutes(30);
+        request.setStatus(RequestStatus.NEW);
+        request.setPriority(RequestPriority.MEDIUM);
+        request.setComment(comment);
+        request.getTags().add("alpha|beta");
+        request.getTags().add("path\\name");
         requests.saveAndFlush(request);
-        byte[] exported = csv.export(externalId, null, null, null, null, null, "false", null, null).getBody();
+        byte[] exported = csv.export(new RequestFilters.Filter(externalId, null, null, null, null, null, "false", null, null)).getBody();
         var file = new MockMultipartFile("file", "requests.csv", "text/csv", exported);
         var preview = csv.preview(file, "UPSERT");
         assertThat(preview.valid()).isEqualTo(1);
@@ -131,45 +139,45 @@ class CsvImportTest {
         var result = csv.apply(file, "UPSERT");
         assertThat(result.updated()).isEqualTo(1);
         assertThat(result.created()).isZero();
-        assertThat(requests.findByExternalIdIgnoreCase(externalId).orElseThrow().comment).isEqualTo(comment);
-        assertThat(service.get(request.publicId).tags()).containsExactlyInAnyOrder("alpha|beta", "path\\name");
+        assertThat(requests.findByExternalIdIgnoreCase(externalId).orElseThrow().getComment()).isEqualTo(comment);
+        assertThat(service.get(request.getPublicId()).tags()).containsExactlyInAnyOrder("alpha|beta", "path\\name");
     }
 
     private Fixture fixture(String status) {
-        int n = SERIAL.incrementAndGet();
+        int serial = SERIAL.incrementAndGet();
         Client client = new Client();
-        client.fullName = "Проверочный клиент";
-        client.phone = "+7900" + String.format("%07d", n);
-        client.email = "csv-" + n + "@example.org";
-        client.birthDate = LocalDate.of(1990, 1, 1);
-        client.licenseNumber = "99" + String.format("%08d", n);
+        client.setFullName("Проверочный клиент");
+        client.setPhone("+7900" + String.format("%07d", serial));
+        client.setEmail("csv-" + serial + "@example.org");
+        client.setBirthDate(LocalDate.of(1990, 1, 1));
+        client.setLicenseNumber("99" + String.format("%08d", serial));
         clients.saveAndFlush(client);
         Car car = new Car();
-        car.brand = "Тест";
-        car.model = "Модель";
-        car.manufactureYear = 2024;
-        car.vin = "XW7BF4FK10S" + String.format("%06d", n);
-        car.color = "Серый";
-        car.price = new BigDecimal("100000.00");
-        car.status = status;
+        car.setBrand("Тест");
+        car.setModel("Модель");
+        car.setManufactureYear(2024);
+        car.setVin("XW7BF4FK10S" + String.format("%06d", serial));
+        car.setColor("Серый");
+        car.setPrice(new BigDecimal("100000.00"));
+        car.setStatus(CarStatus.valueOf(status));
         cars.saveAndFlush(car);
         return new Fixture(client, car, LocalDate.now().plusDays(2).atTime(10, 0));
     }
 
-    private void seedRequest(Fixture f, String id, LocalDateTime time) {
+    private void seedRequest(Fixture data, String id, LocalDateTime time) {
         TestDriveRequest request = new TestDriveRequest();
-        request.externalId = id;
-        request.client = f.client();
-        request.car = f.car();
-        request.scheduledAt = time;
-        request.durationMinutes = 30;
-        request.status = RequestStatus.NEW;
-        request.priority = RequestPriority.MEDIUM;
+        request.setExternalId(id);
+        request.setClient(data.client());
+        request.setCar(data.car());
+        request.setScheduledAt(time);
+        request.setDurationMinutes(30);
+        request.setStatus(RequestStatus.NEW);
+        request.setPriority(RequestPriority.MEDIUM);
         requests.saveAndFlush(request);
     }
 
-    private String row(String id, Fixture f, LocalDateTime time, String comment) {
-        return id + "," + f.client().phone + "," + f.car().vin + "," + time
+    private String row(String id, Fixture data, LocalDateTime time, String comment) {
+        return id + "," + data.client().getPhone() + "," + data.car().getVin() + "," + time
                 + ",30,NEW," + comment + ",false,tag\n";
     }
 

@@ -9,12 +9,7 @@ import ru.mirea.autosalon.ui.FxSupport;
 
 import java.time.LocalDate;
 
- 
-
-
-
 public class ClientFormController extends AbstractFormController<Client> {
-
     private static final int MAX_NAME_LENGTH = 150;
     private static final int MAX_PHONE_LENGTH = 20;
     private static final int MAX_EMAIL_LENGTH = 100;
@@ -22,7 +17,6 @@ public class ClientFormController extends AbstractFormController<Client> {
 
     private final AppContext context;
 
-     
     private Client client;
 
     @FXML
@@ -75,7 +69,7 @@ public class ClientFormController extends AbstractFormController<Client> {
         if (client == null) {
             return context.clientService().create(new Client(fullName, phone, email, birthDate, license));
         }
-         
+
         Client changed = new Client(client.getId(), fullName, phone, email, birthDate, license,
                 client.getRegisteredAt());
         return context.clientService().update(changed);

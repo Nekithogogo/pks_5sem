@@ -2,16 +2,7 @@ package ru.mirea.autosalon.model;
 
 import java.util.Objects;
 
- 
-
-
-
-
-
-
-
 public abstract class BaseEntity {
-
     private Long id;
 
     protected BaseEntity() {
@@ -29,7 +20,6 @@ public abstract class BaseEntity {
         this.id = id;
     }
 
-     
     public abstract String getDisplayName();
 
     @Override

@@ -8,11 +8,7 @@ import ru.mirea.autosalon.service.TestDriveRequestService;
 import java.time.LocalDate;
 import java.util.List;
 
-/**
- * Меню «Фильтрация заявок»: отбор заявок по заданному условию (Stream API в сервисе).
- */
 public class FilterMenu extends AbstractMenu {
-
     private final TestDriveRequestService requestService;
     private final ClientService clientService;
     private final CarService carService;

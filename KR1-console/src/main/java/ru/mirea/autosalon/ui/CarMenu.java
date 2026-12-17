@@ -7,11 +7,7 @@ import ru.mirea.autosalon.service.CarService;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * Меню «Автомобили»: просмотр, добавление, изменение и удаление автомобилей.
- */
 public class CarMenu extends AbstractMenu {
-
     private static final List<CarStatus> STATUSES = List.of(CarStatus.values());
 
     private final CarService carService;

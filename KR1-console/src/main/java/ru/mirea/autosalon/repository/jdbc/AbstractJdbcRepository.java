@@ -12,32 +12,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Базовый класс JDBC-репозиториев. Содержит общий порядок работы с JDBC:
- * <ol>
- *     <li>получить {@link Connection} у {@link DatabaseManager};</li>
- *     <li>подготовить {@link PreparedStatement} с параметрами «?»;</li>
- *     <li>подставить значения параметров методами setXxx();</li>
- *     <li>выполнить запрос и прочитать {@link ResultSet};</li>
- *     <li>закрыть все ресурсы — это делает try-with-resources, даже если произошла ошибка.</li>
- * </ol>
- * Значения никогда не склеиваются со строкой SQL, поэтому SQL-инъекция невозможна.
- */
 public abstract class AbstractJdbcRepository {
-
-    /** Подставляет значения параметров в подготовленный запрос. */
     @FunctionalInterface
     protected interface ParameterSetter {
         void setParameters(PreparedStatement statement) throws SQLException;
     }
 
-    /** Превращает текущую строку ResultSet в объект. */
     @FunctionalInterface
     protected interface RowMapper<T> {
         T mapRow(ResultSet resultSet) throws SQLException;
     }
 
-    /** Для запросов без параметров. */
     protected static final ParameterSetter NO_PARAMETERS = statement -> {
     };
 
@@ -51,7 +36,6 @@ public abstract class AbstractJdbcRepository {
         return databaseManager.getConnection();
     }
 
-    /** Выполняет SELECT и возвращает все найденные строки в виде списка объектов. */
     protected <T> List<T> queryForList(String sql, ParameterSetter parameters, RowMapper<T> mapper,
                                        String operation) {
         try (Connection connection = getConnection();
@@ -69,14 +53,12 @@ public abstract class AbstractJdbcRepository {
         }
     }
 
-    /** Выполняет SELECT, который возвращает не больше одной строки. */
     protected <T> Optional<T> queryForOptional(String sql, ParameterSetter parameters, RowMapper<T> mapper,
                                                String operation) {
         List<T> result = queryForList(sql, parameters, mapper, operation);
         return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
     }
 
-    /** Выполняет INSERT, UPDATE или DELETE и возвращает число изменённых строк. */
     protected int executeUpdate(String sql, ParameterSetter parameters, String operation) {
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -87,10 +69,6 @@ public abstract class AbstractJdbcRepository {
         }
     }
 
-    /**
-     * Переводит SQLException в исключение приложения с понятным описанием.
-     * Код SQLState описывает класс ошибки: 08xxx — проблемы соединения, 23xxx — нарушение ограничений БД.
-     */
     protected DataAccessException translateException(String operation, SQLException e) {
         String sqlState = e.getSQLState() == null ? "" : e.getSQLState();
         if (sqlState.startsWith("08")) {

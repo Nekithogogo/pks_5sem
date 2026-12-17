@@ -23,20 +23,14 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
- 
-
-
-
 public class TestDriveRequestService {
-
-     
     public static final LocalTime OPENING_TIME = LocalTime.of(9, 0);
     public static final LocalTime CLOSING_TIME = LocalTime.of(21, 0);
     public static final int MIN_DURATION_MINUTES = 15;
     public static final int MAX_DURATION_MINUTES = 120;
-     
+
     public static final int MAX_DAYS_AHEAD = 60;
-     
+
     public static final int MAX_ACTIVE_REQUESTS_PER_CLIENT = 3;
     public static final int MAX_COMMENT_LENGTH = 500;
 
@@ -55,8 +49,6 @@ public class TestDriveRequestService {
         this.carRepository = carRepository;
         this.clock = clock;
     }
-
-     
 
     public List<TestDriveRequest> getAll() {
         return requestRepository.findAll();
@@ -82,7 +74,6 @@ public class TestDriveRequestService {
         return getById(saved.getId());
     }
 
-     
     public TestDriveRequest update(long id, long carId, LocalDateTime scheduledAt, int durationMinutes,
                                    String comment) {
         TestDriveRequest request = getById(id);
@@ -114,17 +105,12 @@ public class TestDriveRequestService {
         return getById(id);
     }
 
-     
     public void checkEditable(TestDriveRequest request) {
         if (request.getStatus().isFinal()) {
             throw new BusinessException("Заявку №" + request.getId() + " в статусе \""
                     + request.getStatus().getDisplayName() + "\" изменить нельзя: она уже закрыта.");
         }
     }
-
-     
-
-
 
     public TestDriveRequest changeStatus(long id, TestDriveStatus newStatus) {
         if (newStatus == null) {
@@ -170,8 +156,6 @@ public class TestDriveRequestService {
                 .collect(Collectors.joining(", ")) + ".";
     }
 
-     
-
     public List<TestDriveRequest> searchByClientName(String namePart) {
         return requestRepository.searchByClientName(requireSearchText(namePart));
     }
@@ -195,8 +179,6 @@ public class TestDriveRequestService {
         return requestRepository.findByDate(date);
     }
 
-     
-
     public List<TestDriveRequest> filterByStatus(TestDriveStatus status) {
         return filter(request -> request.getStatus() == status);
     }
@@ -211,7 +193,6 @@ public class TestDriveRequestService {
         return filter(request -> request.getCar().getId() == carId);
     }
 
-     
     public List<TestDriveRequest> filterByPeriod(LocalDate from, LocalDate to) {
         if (from == null || to == null) {
             throw new ValidationException("Не указаны границы периода.");
@@ -226,15 +207,10 @@ public class TestDriveRequestService {
         });
     }
 
-     
     public List<TestDriveRequest> filterUpcoming() {
         LocalDateTime now = LocalDateTime.now(clock);
         return filter(request -> request.isActive() && request.getScheduledAt().isAfter(now));
     }
-
-     
-
-
 
     public Predicate<TestDriveRequest> buildFilter(RequestFilter filter) {
         if (filter.from() != null && filter.to() != null && filter.from().isAfter(filter.to())) {
@@ -265,7 +241,6 @@ public class TestDriveRequestService {
         return condition;
     }
 
-     
     private static boolean matchesSearch(TestDriveRequest request, String lowerCaseText) {
         Client client = request.getClient();
         Car car = request.getCar();
@@ -288,8 +263,6 @@ public class TestDriveRequestService {
                 .toList();
     }
 
-     
-
     public List<TestDriveRequest> getAllSorted(TestDriveSortOption option, boolean ascending) {
         Comparator<TestDriveRequest> comparator = ascending ? option.getComparator() : option.getComparator().reversed();
         return requestRepository.findAll().stream()
@@ -297,21 +270,16 @@ public class TestDriveRequestService {
                 .toList();
     }
 
-     
-
-     
     private Client findClient(long clientId) {
         return clientRepository.findById(clientId)
                 .orElseThrow(() -> new EntityNotFoundException("Клиент с ID " + clientId + " не найден"));
     }
 
-     
     private Car findCar(long carId) {
         return carRepository.findById(carId)
                 .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
     }
 
-     
     private void checkCarAvailable(Car car) {
         if (!car.isAvailableForTestDrive()) {
             throw new BusinessException("Автомобиль " + car.getTitle() + " (ID " + car.getId() + ") недоступен"
@@ -319,7 +287,6 @@ public class TestDriveRequestService {
         }
     }
 
-     
     private void checkSchedule(LocalDateTime scheduledAt, int durationMinutes) {
         if (scheduledAt == null) {
             throw new ValidationException("Дата и время тест-драйва обязательны.");
@@ -348,7 +315,6 @@ public class TestDriveRequestService {
         }
     }
 
-     
     private void checkActiveRequestsLimit(Client client) {
         long activeCount = requestRepository.findByClientId(client.getId()).stream()
                 .filter(TestDriveRequest::isActive)
@@ -359,10 +325,6 @@ public class TestDriveRequestService {
                     + " одну из них, прежде чем создавать новую.");
         }
     }
-
-     
-
-
 
     private void checkNoTimeConflicts(Client client, Car car, LocalDateTime start, int durationMinutes,
                                       Long excludedRequestId) {

@@ -9,15 +9,12 @@ import java.time.Instant;
 import java.util.Set;
 import java.util.UUID;
 
- 
 public final class AuthDtos {
     private AuthDtos() {
     }
 
-     
     public enum ClientType { WEB, NATIVE }
 
-     
     public record LoginRequest(
             @NotBlank @Email @Size(max = 254) String email,
             @NotBlank @Size(max = 128) String password,
@@ -27,27 +24,18 @@ public final class AuthDtos {
         }
     }
 
-     
     public record RefreshRequest(@Size(max = 512) String refreshToken) {
     }
 
-     
     public record ChangePasswordRequest(
             @NotBlank @Size(max = 128) String currentPassword,
             @NotBlank @Size(max = 128) String newPassword) {
     }
 
-     
-
-
-
-
-
     public record InitialPasswordChangeRequest(
             @NotBlank @Size(max = 128) String newPassword) {
     }
 
-     
     public record CurrentUser(
             UUID id,
             String email,
@@ -56,7 +44,6 @@ public final class AuthDtos {
             boolean passwordChangeRequired) {
     }
 
-     
     public record AuthResponse(
             String accessToken,
             Instant accessExpiresAt,

@@ -1,11 +1,3 @@
-
-
-
-
-
-
-
-
 name: autosalon-javafx
 services:
   autosalon-db:

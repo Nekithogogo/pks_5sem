@@ -5,7 +5,6 @@ import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.annotation.RequestScope;
 
- 
 @Component
 @RequestScope
 public class RequestMetadata {
@@ -17,10 +16,6 @@ public class RequestMetadata {
 
     public String correlationId() { return MDC.get("correlationId"); }
     public String userAgent() { return trim(request.getHeader("User-Agent"), 500); }
-
-     
-
-
 
     public String ipAddress() { return trim(request.getRemoteAddr(), 64); }
 

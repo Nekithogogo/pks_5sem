@@ -20,14 +20,7 @@ import ru.mirea.autosalon.util.Formats;
 import java.util.List;
 import java.util.Map;
 
- 
-
-
-
-
 public class StatisticsController {
-
-     
     private static final List<String> CARD_INDICATORS = List.of(
             "Всего заявок на тест-драйв",
             "Активных заявок (новые и подтверждённые)",
@@ -67,7 +60,6 @@ public class StatisticsController {
         statusChart.setAnimated(false);
     }
 
-     
     public void reload() {
         TestDriveStatistics statistics;
         try {

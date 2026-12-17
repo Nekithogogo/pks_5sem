@@ -16,15 +16,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
-/**
- * Выдаёт подключения (Connection) к базе данных PostgreSQL через JDBC.
- * <p>
- * Параметры подключения читаются из файла {@code db.properties}: сначала из ресурсов приложения,
- * затем, если в папке запуска есть свой файл {@code db.properties}, его значения переопределяют их.
- * Каждый репозиторий берёт новое подключение на одну операцию и закрывает его в try-with-resources.
- */
 public class DatabaseManager {
-
     private static final String CONFIG_FILE = "db.properties";
     private static final int LOGIN_TIMEOUT_SECONDS = 5;
 
@@ -39,7 +31,6 @@ public class DatabaseManager {
         DriverManager.setLoginTimeout(LOGIN_TIMEOUT_SECONDS);
     }
 
-    /** Создаёт DatabaseManager по настройкам из db.properties. */
     public static DatabaseManager fromConfig() {
         Properties properties = new Properties();
         try (InputStream resource = DatabaseManager.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
@@ -69,11 +60,6 @@ public class DatabaseManager {
         return value.trim();
     }
 
-    /**
-     * Открывает новое подключение. Вызывающий код обязан закрыть его (try-with-resources).
-     *
-     * @throws DatabaseConnectionException если сервер недоступен или неверны параметры подключения
-     */
     public Connection getConnection() {
         try {
             return DriverManager.getConnection(url, user, password);
@@ -82,11 +68,6 @@ public class DatabaseManager {
         }
     }
 
-    /**
-     * Понятное описание ошибки подключения по коду SQLState.
-     * PostgreSQL с русской локалью в Windows присылает сообщения об ошибках входа в кодировке cp1251
-     * ещё до согласования кодировки, поэтому такой текст нечитаем и заменяется кодом ошибки.
-     */
     private String describeConnectionProblem(SQLException e) {
         String sqlState = e.getSQLState() == null ? "" : e.getSQLState();
         String reason = switch (sqlState) {
@@ -104,7 +85,6 @@ public class DatabaseManager {
                 + ". Подробности: " + details;
     }
 
-    /** Проверяет подключение и возвращает название и версию сервера БД. */
     public String checkConnection() {
         try (Connection connection = getConnection()) {
             DatabaseMetaData metaData = connection.getMetaData();

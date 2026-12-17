@@ -22,11 +22,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
- 
-
-
 public class StatisticsService {
-
     private final ClientRepository clientRepository;
     private final CarRepository carRepository;
     private final TestDriveRequestRepository requestRepository;
@@ -40,7 +36,6 @@ public class StatisticsService {
         this.clock = clock;
     }
 
-     
     public TestDriveStatistics collect() {
         return calculate(clientRepository.findAll(), carRepository.findAll(), requestRepository.findAll());
     }
@@ -49,7 +44,6 @@ public class StatisticsService {
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDate today = now.toLocalDate();
 
-         
         Map<TestDriveStatus, Long> requestsByStatus = new EnumMap<>(TestDriveStatus.class);
         for (TestDriveStatus status : TestDriveStatus.values()) {
             requestsByStatus.put(status, 0L);
@@ -107,7 +101,6 @@ public class StatisticsService {
         return new TestDriveStatistics(now, indicators, requestsByStatus, countByBrand(requests));
     }
 
-     
     private Map<String, Long> countByBrand(List<TestDriveRequest> requests) {
         return requests.stream()
                 .collect(Collectors.groupingBy(request -> request.getCar().getBrand(), Collectors.counting()))
@@ -117,10 +110,6 @@ public class StatisticsService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
                         (first, second) -> first, LinkedHashMap::new));
     }
-
-     
-
-
 
     private <T> String mostFrequent(List<TestDriveRequest> requests, Function<TestDriveRequest, T> key,
                                     Function<T, String> name) {

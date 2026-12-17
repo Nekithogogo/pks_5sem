@@ -10,11 +10,7 @@ import ru.mirea.autosalon.util.Formats;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Меню «Заявки на тест-драйв»: CRUD-операции и смена статуса заявки.
- */
 public class TestDriveRequestMenu extends AbstractMenu {
-
     private static final List<TestDriveStatus> STATUSES = List.of(TestDriveStatus.values());
 
     private final TestDriveRequestService requestService;

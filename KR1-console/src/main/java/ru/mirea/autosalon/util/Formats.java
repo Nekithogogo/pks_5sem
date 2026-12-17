@@ -11,18 +11,12 @@ import java.time.format.ResolverStyle;
 import java.util.Comparator;
 import java.util.Locale;
 
-/**
- * Единые форматы дат, денег и чисел для консоли, сообщений об ошибках и экспорта.
- */
 public final class Formats {
-
     public static final Locale RUSSIAN = Locale.forLanguageTag("ru-RU");
 
-    /** Формат даты для ввода и вывода: 15.10.2026. STRICT не пропускает несуществующие даты вроде 31.02. */
     public static final DateTimeFormatter DATE =
             DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
 
-    /** Формат даты и времени для ввода и вывода: 15.10.2026 14:30. */
     public static final DateTimeFormatter DATE_TIME =
             DateTimeFormatter.ofPattern("dd.MM.uuuu HH:mm").withResolverStyle(ResolverStyle.STRICT);
 
@@ -43,7 +37,6 @@ public final class Formats {
         return value == null ? "" : TIME.format(value);
     }
 
-    /** Сумма с разделителями разрядов: 3 850 000. */
     public static String money(BigDecimal value) {
         if (value == null) {
             return "";
@@ -54,30 +47,26 @@ public final class Formats {
         return new DecimalFormat("#,##0.##", symbols).format(value);
     }
 
-    /** Дробное число с одним знаком после запятой: 42,9. */
     public static String decimal(double value) {
         return String.format(RUSSIAN, "%.1f", value);
     }
 
-    /** Пустые значения выводятся прочерком. */
     public static String orDash(String value) {
         return value == null || value.isBlank() ? "-" : value;
     }
 
-    /** Склонение существительного после числа: 1 год, 2 года, 5 лет. */
     public static String plural(long number, String one, String few, String many) {
-        long n = Math.abs(number) % 100;
-        if (n >= 11 && n <= 14) {
+        long lastTwoDigits = Math.abs(number) % 100;
+        if (lastTwoDigits >= 11 && lastTwoDigits <= 14) {
             return many;
         }
-        return switch ((int) (n % 10)) {
+        return switch ((int) (lastTwoDigits % 10)) {
             case 1 -> one;
             case 2, 3, 4 -> few;
             default -> many;
         };
     }
 
-    /** Сравнение строк по правилам русского алфавита (например, «ё» стоит рядом с «е»). */
     public static Comparator<String> russianOrder() {
         Collator collator = Collator.getInstance(RUSSIAN);
         return collator::compare;

@@ -3,7 +3,6 @@ package ru.mirea.autosalon.api.dto;
 import java.time.Instant;
 import java.util.UUID;
 
- 
 public final class AuditDtos {
     private AuditDtos() {
     }

@@ -19,19 +19,7 @@ import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 
- 
-
-
-
-
-
-
-
-
-
-
 public abstract class AbstractFormController<R> implements FormController<R> {
-
     private static final String FIELD_ERROR_CLASS = "field-error";
     private static final DateTimeFormatter TIME_FORMAT =
             DateTimeFormatter.ofPattern("HH:mm").withResolverStyle(ResolverStyle.STRICT);
@@ -42,12 +30,10 @@ public abstract class AbstractFormController<R> implements FormController<R> {
     private final List<Control> invalidFields = new ArrayList<>();
     private R result;
 
-     
     protected abstract R doSave();
 
     @FXML
     protected void initialize() {
-         
         errorLabel.managedProperty().bind(errorLabel.textProperty().isNotEmpty());
         errorLabel.visibleProperty().bind(errorLabel.textProperty().isNotEmpty());
     }
@@ -75,7 +61,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         errorLabel.setText("");
     }
 
-     
     protected ValidationException invalid(Control field, String message) {
         if (!field.getStyleClass().contains(FIELD_ERROR_CLASS)) {
             field.getStyleClass().add(FIELD_ERROR_CLASS);
@@ -85,7 +70,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         return new ValidationException(message);
     }
 
-     
     protected String requireText(TextInputControl field, String fieldName, int maxLength) {
         String text = optionalText(field, fieldName, maxLength);
         if (text == null) {
@@ -94,7 +78,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         return text;
     }
 
-     
     protected String optionalText(TextInputControl field, String fieldName, int maxLength) {
         String text = field.getText() == null ? "" : field.getText().trim();
         if (text.length() > maxLength) {
@@ -104,7 +87,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         return text.isEmpty() ? null : text;
     }
 
-     
     protected int requireInt(TextField field, String fieldName, int min, int max) {
         String text = requireText(field, fieldName, 10);
         int value;
@@ -120,7 +102,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         return value;
     }
 
-     
     protected LocalDate requireDate(DatePicker picker, String fieldName) {
         String text = picker.getEditor().getText() == null ? "" : picker.getEditor().getText().trim();
         if (text.isEmpty()) {
@@ -134,7 +115,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         }
     }
 
-     
     protected LocalTime requireTime(ComboBox<String> box, String fieldName) {
         String text = box.getEditor().getText() == null ? "" : box.getEditor().getText().trim();
         if (text.isEmpty()) {
@@ -148,7 +128,6 @@ public abstract class AbstractFormController<R> implements FormController<R> {
         }
     }
 
-     
     protected <T> T requireChoice(ComboBox<T> box, String fieldName) {
         T value = box.getValue();
         if (value == null) {

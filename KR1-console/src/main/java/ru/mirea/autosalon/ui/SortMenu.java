@@ -3,11 +3,7 @@ package ru.mirea.autosalon.ui;
 import ru.mirea.autosalon.service.TestDriveRequestService;
 import ru.mirea.autosalon.service.TestDriveSortOption;
 
-/**
- * Меню «Сортировка заявок». Пункты создаются автоматически по константам enum TestDriveSortOption.
- */
 public class SortMenu extends AbstractMenu {
-
     private final TestDriveRequestService requestService;
 
     public SortMenu(ConsoleInput input, TestDriveRequestService requestService) {

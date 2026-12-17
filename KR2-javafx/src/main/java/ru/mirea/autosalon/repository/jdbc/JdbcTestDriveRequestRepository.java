@@ -16,10 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
- 
 public class JdbcTestDriveRequestRepository extends AbstractJdbcRepository implements TestDriveRequestRepository {
-
-     
     private static final String SELECT_REQUESTS = """
             SELECT r.id, r.scheduled_at, r.duration_minutes, r.status, r.comment, r.created_at, r.updated_at,
                    c.id AS client_id, c.full_name AS client_full_name, c.phone AS client_phone,
@@ -160,10 +157,6 @@ public class JdbcTestDriveRequestRepository extends AbstractJdbcRepository imple
                 this::mapRequest,
                 "поиск заявок по дате тест-драйва");
     }
-
-     
-
-
 
     private static String containsPattern(String text) {
         String escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");

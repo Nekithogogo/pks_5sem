@@ -19,12 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Чтение таблиц базы данных «как есть»: строки таблицы, описание столбцов и ограничения.
- * Столбцы определяются во время выполнения через ResultSetMetaData и DatabaseMetaData.
- */
 public class DatabaseTableRepository extends AbstractJdbcRepository {
-
     private static final DateTimeFormatter TIMESTAMP_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final String SCHEMA = "public";
 
@@ -32,9 +27,7 @@ public class DatabaseTableRepository extends AbstractJdbcRepository {
         super(databaseManager);
     }
 
-    /** Все строки таблицы (SELECT *). */
     public TableData loadContent(DatabaseTable table) {
-        // Имя таблицы берётся из перечисления DatabaseTable (белый список), а не из ввода пользователя
         String sql = "SELECT * FROM " + table.getTableName() + " ORDER BY id";
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -60,7 +53,6 @@ public class DatabaseTableRepository extends AbstractJdbcRepository {
         }
     }
 
-    /** Столбцы таблицы: тип, обязательность, первичный и внешние ключи (через DatabaseMetaData). */
     public TableData loadStructure(DatabaseTable table) {
         String tableName = table.getTableName();
         try (Connection connection = getConnection()) {
@@ -110,7 +102,6 @@ public class DatabaseTableRepository extends AbstractJdbcRepository {
         }
     }
 
-    /** Ограничения таблицы (PRIMARY KEY, FOREIGN KEY, UNIQUE, CHECK) из системного каталога PostgreSQL. */
     public TableData loadConstraints(DatabaseTable table) {
         String sql = """
                 SELECT conname, contype, pg_get_constraintdef(oid) AS definition

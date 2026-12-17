@@ -16,16 +16,12 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-/**
- * Бизнес-логика работы с автомобилями автосалона.
- */
 public class CarService {
-
     public static final int MIN_MANUFACTURE_YEAR = 1990;
     private static final BigDecimal MAX_PRICE = new BigDecimal("1000000000");
     private static final int MAX_TEXT_LENGTH = 50;
     private static final int MAX_COLOR_LENGTH = 30;
-    /** VIN: 17 символов, латинские буквы (кроме I, O, Q, чтобы не путать с 1 и 0) и цифры. */
+
     private static final Pattern VIN_PATTERN = Pattern.compile("^[A-HJ-NPR-Z0-9]{17}$");
 
     private final CarRepository carRepository;
@@ -42,7 +38,6 @@ public class CarService {
         return carRepository.findAll();
     }
 
-    /** Автомобили, на которые сейчас можно записаться на тест-драйв. */
     public List<Car> getAvailableForTestDrive() {
         return carRepository.findAll().stream()
                 .filter(Car::isAvailableForTestDrive)
@@ -75,7 +70,6 @@ public class CarService {
         return getById(car.getId());
     }
 
-    /** Бизнес-правило: нельзя удалить автомобиль, по которому есть заявки на тест-драйв. */
     public void delete(long id) {
         Car car = getById(id);
         List<TestDriveRequest> requests = requestRepository.findByCarId(id);
@@ -86,10 +80,6 @@ public class CarService {
         carRepository.deleteById(id);
     }
 
-    /**
-     * Бизнес-правило: автомобиль нельзя продать или отправить на обслуживание,
-     * пока на него есть активные (новые или подтверждённые) заявки на тест-драйв.
-     */
     private void checkCanLeaveSale(Car car) {
         if (car.isAvailableForTestDrive()) {
             return;
@@ -144,7 +134,6 @@ public class CarService {
         }
     }
 
-    /** Бизнес-правило: VIN уникален — двух автомобилей с одинаковым VIN не бывает. */
     private void checkVinIsUnique(Car car) {
         carRepository.findByVin(car.getVin())
                 .filter(other -> !other.getId().equals(car.getId()))

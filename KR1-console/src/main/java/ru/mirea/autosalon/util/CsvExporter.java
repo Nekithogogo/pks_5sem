@@ -15,12 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/**
- * Экспорт в CSV: по одному файлу на таблицу (заявки, клиенты, автомобили).
- * Разделитель «;» и метка BOM в начале файла нужны, чтобы русский Excel сразу открыл файл правильно.
- */
 public class CsvExporter implements DataExporter {
-
     private static final String SEPARATOR = ";";
     private static final char UTF8_BOM = '﻿';
 
@@ -120,7 +115,6 @@ public class CsvExporter implements DataExporter {
         return values.stream().map(CsvExporter::escape).collect(Collectors.joining(SEPARATOR));
     }
 
-    /** Значение с разделителем, кавычками или переносом строки заключается в кавычки по правилам CSV. */
     private static String escape(String value) {
         if (value == null) {
             return "";

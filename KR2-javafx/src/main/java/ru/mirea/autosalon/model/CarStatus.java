@@ -1,11 +1,6 @@
 package ru.mirea.autosalon.model;
 
- 
-
-
-
 public enum CarStatus {
-
     AVAILABLE("В наличии"),
     IN_SERVICE("На обслуживании"),
     SOLD("Продан");
@@ -20,7 +15,6 @@ public enum CarStatus {
         return displayName;
     }
 
-     
     public boolean isAvailableForTestDrive() {
         return this == AVAILABLE;
     }

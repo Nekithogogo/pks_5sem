@@ -4,12 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.Period;
 
-/**
- * Клиент автосалона — участник предметной области, который записывается на тест-драйв.
- * Соответствует таблице {@code clients}.
- */
 public class Client extends BaseEntity {
-
     private String fullName;
     private String phone;
     private String email;
@@ -20,7 +15,6 @@ public class Client extends BaseEntity {
     public Client() {
     }
 
-    /** Новый клиент: ID и дату регистрации назначит база данных. */
     public Client(String fullName, String phone, String email, LocalDate birthDate, String licenseNumber) {
         this.fullName = fullName;
         this.phone = phone;
@@ -29,7 +23,6 @@ public class Client extends BaseEntity {
         this.licenseNumber = licenseNumber;
     }
 
-    /** Клиент, прочитанный из базы данных. */
     public Client(Long id, String fullName, String phone, String email, LocalDate birthDate,
                   String licenseNumber, LocalDateTime registeredAt) {
         super(id);
@@ -41,12 +34,10 @@ public class Client extends BaseEntity {
         this.registeredAt = registeredAt;
     }
 
-    /** Возраст клиента (полных лет) на указанную дату. */
     public int getAge(LocalDate onDate) {
         return Period.between(birthDate, onDate).getYears();
     }
 
-    /** Фамилия и инициалы, например «Иванов А.С.», для компактных таблиц. */
     public String getShortName() {
         String[] parts = fullName.trim().split("\\s+");
         StringBuilder shortName = new StringBuilder(parts[0]);

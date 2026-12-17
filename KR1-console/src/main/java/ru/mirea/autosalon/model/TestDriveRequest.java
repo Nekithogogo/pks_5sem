@@ -4,13 +4,7 @@ import ru.mirea.autosalon.util.Formats;
 
 import java.time.LocalDateTime;
 
-/**
- * Заявка на тест-драйв автомобиля — основная сущность системы.
- * Соответствует таблице {@code test_drive_requests}; связана с клиентом
- * ({@code client_id -> clients.id}) и автомобилем ({@code car_id -> cars.id}).
- */
 public class TestDriveRequest extends BaseEntity {
-
     private Client client;
     private Car car;
     private LocalDateTime scheduledAt;
@@ -23,7 +17,6 @@ public class TestDriveRequest extends BaseEntity {
     public TestDriveRequest() {
     }
 
-    /** Новая заявка: всегда создаётся в статусе {@link TestDriveStatus#NEW}. */
     public TestDriveRequest(Client client, Car car, LocalDateTime scheduledAt, int durationMinutes, String comment) {
         this.client = client;
         this.car = car;
@@ -33,7 +26,6 @@ public class TestDriveRequest extends BaseEntity {
         this.status = TestDriveStatus.NEW;
     }
 
-    /** Заявка, прочитанная из базы данных. */
     public TestDriveRequest(Long id, Client client, Car car, LocalDateTime scheduledAt, int durationMinutes,
                             TestDriveStatus status, String comment, LocalDateTime createdAt,
                             LocalDateTime updatedAt) {
@@ -48,7 +40,6 @@ public class TestDriveRequest extends BaseEntity {
         this.updatedAt = updatedAt;
     }
 
-    /** Время окончания тест-драйва. */
     public LocalDateTime getEndAt() {
         return scheduledAt.plusMinutes(durationMinutes);
     }
@@ -57,7 +48,6 @@ public class TestDriveRequest extends BaseEntity {
         return status != null && status.isActive();
     }
 
-    /** Пересекается ли тест-драйв с интервалом [start; end). Встречи «встык» не пересекаются. */
     public boolean overlaps(LocalDateTime start, LocalDateTime end) {
         return scheduledAt.isBefore(end) && start.isBefore(getEndAt());
     }

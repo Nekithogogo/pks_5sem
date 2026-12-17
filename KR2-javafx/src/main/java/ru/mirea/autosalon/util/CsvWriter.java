@@ -10,23 +10,12 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
 
- 
-
-
-
 public final class CsvWriter {
-
     private static final String SEPARATOR = ";";
     private static final char UTF8_BOM = '﻿';
 
     private CsvWriter() {
     }
-
-     
-
-
-
-
 
     public static void write(Path file, List<String> headers, List<List<String>> rows) {
         try (BufferedWriter writer = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
@@ -47,7 +36,6 @@ public final class CsvWriter {
         return values.stream().map(CsvWriter::escape).collect(Collectors.joining(SEPARATOR));
     }
 
-     
     static String escape(String value) {
         if (value == null) {
             return "";

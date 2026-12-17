@@ -28,8 +28,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TestDriveRequestServiceTest {
-
-     
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 5, 10, 0);
 
     private InMemoryClientRepository clientRepository;

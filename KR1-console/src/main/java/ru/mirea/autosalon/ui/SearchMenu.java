@@ -2,11 +2,7 @@ package ru.mirea.autosalon.ui;
 
 import ru.mirea.autosalon.service.TestDriveRequestService;
 
-/**
- * Меню «Поиск заявок»: поиск по введённому тексту или дате (выполняется SQL-запросами в репозитории).
- */
 public class SearchMenu extends AbstractMenu {
-
     private final TestDriveRequestService requestService;
 
     public SearchMenu(ConsoleInput input, TestDriveRequestService requestService) {

@@ -8,15 +8,8 @@ import jakarta.persistence.Version;
 
 import java.time.Instant;
 
- 
-
-
-
-
-
 @MappedSuperclass
 public abstract class AuditedVersionedEntity {
-
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -27,7 +20,6 @@ public abstract class AuditedVersionedEntity {
     @Column(nullable = false)
     private long version;
 
-     
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
@@ -35,7 +27,6 @@ public abstract class AuditedVersionedEntity {
         updatedAt = now;
     }
 
-     
     @PreUpdate
     protected void onUpdate() {
         updatedAt = Instant.now();

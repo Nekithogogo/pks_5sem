@@ -12,32 +12,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
- 
-
-
-
-
-
-
-
-
-
-
 public abstract class AbstractJdbcRepository {
-
-     
     @FunctionalInterface
     protected interface ParameterSetter {
         void setParameters(PreparedStatement statement) throws SQLException;
     }
 
-     
     @FunctionalInterface
     protected interface RowMapper<T> {
         T mapRow(ResultSet resultSet) throws SQLException;
     }
 
-     
     protected static final ParameterSetter NO_PARAMETERS = statement -> {
     };
 
@@ -51,7 +36,6 @@ public abstract class AbstractJdbcRepository {
         return databaseManager.getConnection();
     }
 
-     
     protected <T> List<T> queryForList(String sql, ParameterSetter parameters, RowMapper<T> mapper,
                                        String operation) {
         try (Connection connection = getConnection();
@@ -69,14 +53,12 @@ public abstract class AbstractJdbcRepository {
         }
     }
 
-     
     protected <T> Optional<T> queryForOptional(String sql, ParameterSetter parameters, RowMapper<T> mapper,
                                                String operation) {
         List<T> result = queryForList(sql, parameters, mapper, operation);
         return result.isEmpty() ? Optional.empty() : Optional.of(result.get(0));
     }
 
-     
     protected int executeUpdate(String sql, ParameterSetter parameters, String operation) {
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -86,10 +68,6 @@ public abstract class AbstractJdbcRepository {
             throw translateException(operation, e);
         }
     }
-
-     
-
-
 
     protected DataAccessException translateException(String operation, SQLException e) {
         String sqlState = e.getSQLState() == null ? "" : e.getSQLState();

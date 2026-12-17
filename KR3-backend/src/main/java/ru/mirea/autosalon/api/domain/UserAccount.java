@@ -16,16 +16,9 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
- 
-
-
-
-
-
 @Entity
 @Table(name = "app_user")
 public class UserAccount extends AuditedVersionedEntity {
-
     @Id
     private UUID id;
 
@@ -59,7 +52,6 @@ public class UserAccount extends AuditedVersionedEntity {
     protected UserAccount() {
     }
 
-     
     public UserAccount(UUID id, String email, String displayName, String passwordHash, Set<Role> roles) {
         this.id = id;
         this.email = email;
@@ -78,7 +70,9 @@ public class UserAccount extends AuditedVersionedEntity {
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
     public boolean isPasswordChangeRequired() { return passwordChangeRequired; }
-    public void setPasswordChangeRequired(boolean passwordChangeRequired) { this.passwordChangeRequired = passwordChangeRequired; }
+    public void setPasswordChangeRequired(boolean passwordChangeRequired) {
+        this.passwordChangeRequired = passwordChangeRequired;
+    }
     public int getFailedLoginAttempts() { return failedLoginAttempts; }
     public void setFailedLoginAttempts(int failedLoginAttempts) { this.failedLoginAttempts = failedLoginAttempts; }
     public Instant getLockedUntil() { return lockedUntil; }

@@ -1,8 +1,6 @@
 #!/bin/sh
 set -eu
 
-
-
 db_name=${KR1_DATABASE_NAME:-autosalon_kr1}
 case "$db_name" in ''|*[!a-zA-Z0-9_]*) echo 'Invalid database name' >&2; exit 1;; esac
 exists=$(psql -X -t -A -v ON_ERROR_STOP=1 -d postgres -c "SELECT 1 FROM pg_database WHERE datname='$db_name'")

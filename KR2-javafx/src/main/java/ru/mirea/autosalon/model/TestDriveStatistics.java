@@ -6,21 +6,11 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
- 
-
-
-
 public class TestDriveStatistics {
-
     private final LocalDateTime generatedAt;
     private final Map<String, Object> indicators;
     private final Map<TestDriveStatus, Long> requestsByStatus;
     private final Map<String, Long> requestsByBrand;
-
-     
-
-
-
 
     public TestDriveStatistics(LocalDateTime generatedAt, Map<String, Object> indicators,
                                Map<TestDriveStatus, Long> requestsByStatus, Map<String, Long> requestsByBrand) {

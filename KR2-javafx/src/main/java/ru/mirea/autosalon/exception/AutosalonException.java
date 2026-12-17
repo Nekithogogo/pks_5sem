@@ -1,12 +1,6 @@
 package ru.mirea.autosalon.exception;
 
- 
-
-
-
-
 public class AutosalonException extends RuntimeException {
-
     public AutosalonException(String message) {
         super(message);
     }

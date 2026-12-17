@@ -9,6 +9,7 @@ import org.slf4j.MDC;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -31,12 +32,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
- 
-
-
-
-
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
@@ -46,24 +41,16 @@ public class GlobalExceptionHandler {
             500, 502, 503, 504
     );
 
-     
-
-
-
-
-
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<?> noResource(NoResourceFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", "Страница или ресурс не найдены", request, Map.of());
     }
 
-     
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<?> notFound(NotFoundException ex, HttpServletRequest request) {
         return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), request, Map.of());
     }
 
-     
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<?> methodNotAllowed(HttpRequestMethodNotSupportedException ex,
                                                HttpServletRequest request) {
@@ -71,17 +58,12 @@ public class GlobalExceptionHandler {
                 "HTTP-метод не поддерживается", request, Map.of());
     }
 
-     
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<?> unsupportedMediaType(HttpMediaTypeNotSupportedException ex,
                                                    HttpServletRequest request) {
         return build(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UNSUPPORTED_MEDIA_TYPE",
                 "Неподдерживаемый формат данных", request, Map.of());
     }
-
-     
-
-
 
     @ExceptionHandler({
             HttpMessageNotReadableException.class,
@@ -93,7 +75,7 @@ public class GlobalExceptionHandler {
                 "Некорректный запрос", request, Map.of());
     }
 
-    @ExceptionHandler({ConflictException.class, OptimisticLockException.class, org.springframework.dao.OptimisticLockingFailureException.class})
+    @ExceptionHandler({ConflictException.class, OptimisticLockException.class, OptimisticLockingFailureException.class})
     public ResponseEntity<?> conflict(Exception ex, HttpServletRequest request) {
         return build(HttpStatus.CONFLICT, "CONFLICT",
                 ex instanceof ConflictException
@@ -135,7 +117,6 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<?> integrity(DataIntegrityViolationException ex,
                                        HttpServletRequest request) {
-         
         return build(HttpStatus.CONFLICT, "DATA_CONFLICT",
                 "Запись конфликтует с уже существующими данными", request, Map.of());
     }
@@ -147,11 +128,6 @@ public class GlobalExceptionHandler {
                 "Файл превышает допустимый размер", request, Map.of());
     }
 
-     
-
-
-
-
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> unexpected(Exception ex, HttpServletRequest request) {
         String correlationId = MDC.get("correlationId");
@@ -161,11 +137,6 @@ public class GlobalExceptionHandler {
                 "Внутренняя ошибка. Сообщите администратору correlation ID",
                 request, Map.of());
     }
-
-     
-
-
-
 
     private ResponseEntity<?> build(HttpStatus status,
                                     String code,
@@ -192,10 +163,6 @@ public class GlobalExceptionHandler {
                 .body(body);
     }
 
-     
-
-
-
     private boolean wantsHtml(HttpServletRequest request) {
         String uri = request.getRequestURI();
         if (uri != null && uri.startsWith("/api/")) {
@@ -206,7 +173,6 @@ public class GlobalExceptionHandler {
         return accept != null && accept.contains(MediaType.TEXT_HTML_VALUE);
     }
 
-     
     private ResponseEntity<Resource> html(HttpStatus status) {
         int code = status.value();
         String page = DEDICATED_HTML_CODES.contains(code)

@@ -15,13 +15,6 @@ import ru.mirea.autosalon.api.repository.UserAccountRepository;
 import java.io.IOException;
 import java.util.UUID;
 
- 
-
-
-
-
-
-
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
@@ -40,11 +33,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             String token = bearerToken(request);
 
-             
-
-
-
-
             if (token == null && isSwaggerRequest(request)) {
                 token = cookieValue(request, SWAGGER_COOKIE);
             }
@@ -55,7 +43,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-     
     private String bearerToken(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
         return header != null && header.startsWith("Bearer ")
@@ -63,7 +50,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 : null;
     }
 
-     
     private boolean isSwaggerRequest(HttpServletRequest request) {
         String uri = request.getRequestURI();
         return uri.equals("/swagger-ui.html")
@@ -72,7 +58,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 || uri.startsWith("/v3/api-docs/");
     }
 
-     
     private String cookieValue(HttpServletRequest request, String name) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) {
@@ -87,12 +72,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         return null;
     }
-
-     
-
-
-
-
 
     private void authenticate(String token) {
         if (token == null || token.isBlank()) {
@@ -116,7 +95,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         SecurityContextHolder.getContext().setAuthentication(authentication);
                     });
         } catch (RuntimeException ignored) {
-             
             SecurityContextHolder.clearContext();
         }
     }

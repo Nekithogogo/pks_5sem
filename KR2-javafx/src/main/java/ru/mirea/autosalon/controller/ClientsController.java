@@ -33,11 +33,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
- 
-
-
 public class ClientsController {
-
     private final AppContext context;
     private final ClientService clientService;
 
@@ -131,7 +127,6 @@ public class ClientsController {
         this.onDataChanged = Objects.requireNonNull(onDataChanged);
     }
 
-     
     public void reload() {
         Long selectedId = selectedClient().map(Client::getId).orElse(null);
         try {
@@ -212,7 +207,6 @@ public class ClientsController {
         onDataChanged.run();
     }
 
-     
     private void showClientRequests(Client client) {
         if (client == null) {
             requestsTitle.setText("Заявки клиента: выберите клиента в таблице");

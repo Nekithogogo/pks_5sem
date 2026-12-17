@@ -13,11 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * JDBC-реализация хранилища клиентов (таблица {@code clients}).
- */
 public class JdbcClientRepository extends AbstractJdbcRepository implements ClientRepository {
-
     private static final String SELECT_CLIENTS =
             "SELECT id, full_name, phone, email, birth_date, license_number, registered_at FROM clients";
 
@@ -29,7 +25,7 @@ public class JdbcClientRepository extends AbstractJdbcRepository implements Clie
     public Client save(Client client) {
         String sql = "INSERT INTO clients (full_name, phone, email, birth_date, license_number) "
                 + "VALUES (?, ?, ?, ?, ?)";
-        // Просим драйвер вернуть значения, которые сгенерировала база: ID и дату регистрации
+
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id", "registered_at"})) {
             statement.setString(1, client.getFullName());
@@ -112,12 +108,6 @@ public class JdbcClientRepository extends AbstractJdbcRepository implements Clie
                 "поиск клиента по номеру водительского удостоверения");
     }
 
-    /**
-     * Создаёт объект Client из текущей строки ResultSet.
-     *
-     * @param prefix префикс имён столбцов: в запросах с JOIN столбцы клиента называются client_id,
-     *               client_full_name и т.д., а в запросах к одной таблице clients префикс пустой
-     */
     static Client mapClient(ResultSet resultSet, String prefix) throws SQLException {
         return new Client(
                 resultSet.getLong(prefix + "id"),

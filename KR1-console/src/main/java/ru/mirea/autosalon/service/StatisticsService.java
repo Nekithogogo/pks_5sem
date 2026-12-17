@@ -22,11 +22,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Расчёт статистики автосалона с помощью Stream API и коллекций (Map, EnumMap, LinkedHashMap).
- */
 public class StatisticsService {
-
     private final ClientRepository clientRepository;
     private final CarRepository carRepository;
     private final TestDriveRequestRepository requestRepository;
@@ -40,7 +36,6 @@ public class StatisticsService {
         this.clock = clock;
     }
 
-    /** Загружает актуальные данные из БД и считает статистику. */
     public TestDriveStatistics collect() {
         return calculate(clientRepository.findAll(), carRepository.findAll(), requestRepository.findAll());
     }
@@ -49,7 +44,6 @@ public class StatisticsService {
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDate today = now.toLocalDate();
 
-        // EnumMap хранит ключи в порядке объявления констант enum; заранее заполняем нулями все статусы
         Map<TestDriveStatus, Long> requestsByStatus = new EnumMap<>(TestDriveStatus.class);
         for (TestDriveStatus status : TestDriveStatus.values()) {
             requestsByStatus.put(status, 0L);
@@ -107,7 +101,6 @@ public class StatisticsService {
         return new TestDriveStatistics(now, indicators, requestsByStatus, countByBrand(requests));
     }
 
-    /** Число заявок по маркам автомобилей, от самой популярной марки к наименее популярной. */
     private Map<String, Long> countByBrand(List<TestDriveRequest> requests) {
         return requests.stream()
                 .collect(Collectors.groupingBy(request -> request.getCar().getBrand(), Collectors.counting()))
@@ -118,10 +111,6 @@ public class StatisticsService {
                         (first, second) -> first, LinkedHashMap::new));
     }
 
-    /**
-     * Находит объект (автомобиль или клиента), который чаще всего встречается в заявках.
-     * Группировка идёт по самому объекту: equals/hashCode сущностей сравнивают ID.
-     */
     private <T> String mostFrequent(List<TestDriveRequest> requests, Function<TestDriveRequest, T> key,
                                     Function<T, String> name) {
         return requests.stream()

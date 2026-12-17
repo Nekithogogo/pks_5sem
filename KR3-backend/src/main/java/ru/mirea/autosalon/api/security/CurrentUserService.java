@@ -7,7 +7,6 @@ import ru.mirea.autosalon.api.domain.UserAccount;
 import ru.mirea.autosalon.api.error.AuthenticationFailedException;
 import ru.mirea.autosalon.api.repository.UserAccountRepository;
 
- 
 @Component
 public class CurrentUserService {
     private final UserAccountRepository users;
@@ -16,9 +15,6 @@ public class CurrentUserService {
         this.users = users;
     }
 
-     
-
-
     public UserAccount requireEntity() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
@@ -26,13 +22,5 @@ public class CurrentUserService {
         }
         return users.findById(principal.id()).filter(UserAccount::isEnabled)
                 .orElseThrow(AuthenticationFailedException::new);
-    }
-
-    public UserPrincipal requirePrincipal() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof UserPrincipal principal)) {
-            throw new AuthenticationFailedException();
-        }
-        return principal;
     }
 }

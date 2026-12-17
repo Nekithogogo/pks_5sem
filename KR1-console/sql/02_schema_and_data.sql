@@ -1,5 +1,5 @@
 SET client_encoding = 'UTF8';
--- Не показывать замечания вида «таблица не существует, пропускается» при первом запуске
+
 SET client_min_messages = WARNING;
 
 BEGIN;
@@ -7,7 +7,6 @@ BEGIN;
 DROP TABLE IF EXISTS test_drive_requests;
 DROP TABLE IF EXISTS cars;
 DROP TABLE IF EXISTS clients;
-
 
 CREATE TABLE clients
 (
@@ -38,7 +37,6 @@ COMMENT ON COLUMN clients.birth_date IS 'Дата рождения (тест-д�
 COMMENT ON COLUMN clients.license_number IS 'Номер водительского удостоверения, 10 цифр';
 COMMENT ON COLUMN clients.registered_at IS 'Дата и время регистрации клиента';
 
-
 CREATE TABLE cars
 (
     id               BIGINT GENERATED ALWAYS AS IDENTITY,
@@ -62,7 +60,6 @@ COMMENT ON TABLE cars IS 'Автомобили автосалона';
 COMMENT ON COLUMN cars.vin IS 'VIN: 17 символов, латинские буквы (кроме I, O, Q) и цифры';
 COMMENT ON COLUMN cars.price IS 'Цена в рублях';
 COMMENT ON COLUMN cars.status IS 'AVAILABLE - в наличии, IN_SERVICE - на обслуживании, SOLD - продан';
-
 
 CREATE TABLE test_drive_requests
 (
@@ -93,16 +90,13 @@ COMMENT ON COLUMN test_drive_requests.duration_minutes IS 'Длительнос�
 COMMENT ON COLUMN test_drive_requests.status IS
     'NEW - новая, CONFIRMED - подтверждена, COMPLETED - завершена, CANCELLED - отменена, NO_SHOW - неявка';
 
-
 CREATE INDEX idx_test_drive_requests_client ON test_drive_requests (client_id);
 CREATE INDEX idx_test_drive_requests_car ON test_drive_requests (car_id);
 CREATE INDEX idx_test_drive_requests_scheduled_at ON test_drive_requests (scheduled_at);
 
-
 CREATE UNIQUE INDEX uq_test_drive_requests_active_slot
     ON test_drive_requests (car_id, scheduled_at)
     WHERE status IN ('NEW', 'CONFIRMED');
-
 
 INSERT INTO clients (full_name, phone, email, birth_date, license_number, registered_at)
 VALUES ('Иванов Алексей Сергеевич', '+79161234501', 'a.ivanov@mail.ru', DATE '1990-04-12', '7712345601',
@@ -141,7 +135,7 @@ VALUES ('Toyota', 'Camry', 2024, 'XW7BF4FK10S123451', 'Белый', 3850000.00, 
 INSERT INTO test_drive_requests (client_id, car_id, scheduled_at, duration_minutes, status, comment,
                                  created_at, updated_at)
 VALUES
-    -- Прошедшие тест-драйвы (заявки закрыты)
+
     (1, 1, CURRENT_DATE - 10 + TIME '11:00', 60, 'COMPLETED', 'Понравилась плавность хода, просил расчёт кредита',
      CURRENT_DATE - 14 + TIME '09:20', CURRENT_DATE - 10 + TIME '12:10'),
     (2, 3, CURRENT_DATE - 8 + TIME '15:30', 45, 'COMPLETED', 'Сравнивала с Toyota Camry',
@@ -154,10 +148,10 @@ VALUES
      CURRENT_DATE - 6 + TIME '15:30', CURRENT_DATE - 4 + TIME '09:00'),
     (6, 4, CURRENT_DATE - 2 + TIME '13:00', 60, 'CANCELLED', 'Автомобиль отправлен на плановое ТО',
      CURRENT_DATE - 9 + TIME '12:00', CURRENT_DATE - 3 + TIME '17:30'),
-    -- Тест-драйв вчера: подтверждён, но заявку ещё не закрыли (её можно завершить или отметить неявку)
+
     (1, 7, CURRENT_DATE - 1 + TIME '16:00', 60, 'CONFIRMED', 'Интересует полный привод',
      CURRENT_DATE - 4 + TIME '10:30', CURRENT_DATE - 2 + TIME '11:00'),
-    -- Предстоящие тест-драйвы
+
     (2, 1, CURRENT_DATE + 1 + TIME '10:00', 60, 'CONFIRMED', 'Повторный тест-драйв перед покупкой',
      CURRENT_DATE - 1 + TIME '12:00', CURRENT_DATE - 1 + TIME '12:30'),
     (3, 6, CURRENT_DATE + 1 + TIME '14:00', 30, 'NEW', NULL,
@@ -176,7 +170,6 @@ VALUES
      CURRENT_DATE - 5 + TIME '10:00', CURRENT_DATE - 1 + TIME '09:15');
 
 COMMIT;
-
 
 SELECT 'clients' AS table_name, COUNT(*) AS row_count FROM clients
 UNION ALL

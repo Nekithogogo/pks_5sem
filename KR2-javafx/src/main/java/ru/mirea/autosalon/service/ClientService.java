@@ -17,12 +17,7 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
- 
-
-
 public class ClientService {
-
-     
     public static final int MIN_AGE = 18;
 
     private static final int MAX_NAME_LENGTH = 150;
@@ -72,7 +67,6 @@ public class ClientService {
         return getById(client.getId());
     }
 
-     
     public void delete(long id) {
         Client client = getById(id);
         List<TestDriveRequest> requests = requestRepository.findByClientId(id);
@@ -83,7 +77,6 @@ public class ClientService {
         clientRepository.deleteById(id);
     }
 
-     
     public Predicate<Client> buildSearch(String text) {
         String lowerCaseText = text == null ? "" : text.trim().toLowerCase(Formats.RUSSIAN);
         if (lowerCaseText.isEmpty()) {
@@ -96,7 +89,6 @@ public class ClientService {
                 || client.getLicenseNumber().contains(digits)));
     }
 
-     
     private void normalize(Client client) {
         client.setFullName(collapseSpaces(client.getFullName()));
         client.setPhone(normalizePhone(client.getPhone()));
@@ -106,7 +98,6 @@ public class ClientService {
         client.setLicenseNumber(license == null ? null : license.replaceAll("\\s+", ""));
     }
 
-     
     static String normalizePhone(String phone) {
         if (phone == null) {
             return null;
@@ -172,7 +163,6 @@ public class ClientService {
         }
     }
 
-     
     private void checkUniqueness(Client client) {
         ensureNotTaken(clientRepository.findByPhone(client.getPhone()), client, "Телефон " + client.getPhone());
         if (client.getEmail() != null) {

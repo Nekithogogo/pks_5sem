@@ -6,6 +6,5 @@ import ru.mirea.autosalon.api.domain.AuditEvent;
 
 import java.util.UUID;
 
- 
 public interface AuditEventRepository extends JpaRepository<AuditEvent, UUID>, JpaSpecificationExecutor<AuditEvent> {
 }

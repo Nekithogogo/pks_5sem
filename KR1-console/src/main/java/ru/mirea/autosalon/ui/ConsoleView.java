@@ -15,18 +15,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Вывод клиентов, автомобилей, заявок, статистики и таблиц БД в консоль.
- */
 public final class ConsoleView {
-
     private static final int COMMENT_WIDTH = 24;
     private static final int INDICATOR_WIDTH = 58;
 
     private ConsoleView() {
     }
-
-    // ------------------------------------------------------------------ Клиенты
 
     public static void printClients(List<Client> clients) {
         if (clients.isEmpty()) {
@@ -55,8 +49,6 @@ public final class ConsoleView {
         printField("Зарегистрирован", Formats.dateTime(client.getRegisteredAt()));
     }
 
-    // ------------------------------------------------------------------ Автомобили
-
     public static void printCars(List<Car> cars) {
         if (cars.isEmpty()) {
             System.out.println("Автомобили не найдены.");
@@ -81,8 +73,6 @@ public final class ConsoleView {
         printField("Цена", Formats.money(car.getPrice()) + " руб.");
         printField("Статус", car.getStatus().getDisplayName());
     }
-
-    // ------------------------------------------------------------------ Заявки на тест-драйв
 
     public static void printRequests(List<TestDriveRequest> requests) {
         if (requests.isEmpty()) {
@@ -117,12 +107,6 @@ public final class ConsoleView {
         printField("Смена статуса", TestDriveRequestService.describeAllowedTransitions(request.getStatus()));
     }
 
-    // ------------------------------------------------------------------ Общее
-
-    /**
-     * Короткий список для выбора: «[ID] описание». Метод принимает любые сущности (клиентов, автомобили),
-     * а описание каждая из них формирует сама через getDisplayName() — это полиморфизм.
-     */
     public static void printShortList(List<? extends BaseEntity> entities) {
         if (entities.isEmpty()) {
             System.out.println("  (список пуст)");
@@ -133,7 +117,6 @@ public final class ConsoleView {
         }
     }
 
-    /** Ограничения выводятся списком: их определения длинные и не помещаются в столбец таблицы. */
     public static void printConstraints(TableData constraints) {
         System.out.println(constraints.getTitle() + ":");
         for (List<String> constraint : constraints.getRows()) {
@@ -178,7 +161,6 @@ public final class ConsoleView {
         System.out.printf("  %-16s %s%n", name + ":", value);
     }
 
-    /** Arrays.asList допускает null, в отличие от List.of. */
     private static List<String> row(String... cells) {
         return Arrays.asList(cells);
     }

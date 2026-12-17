@@ -2,11 +2,7 @@ package ru.mirea.autosalon.ui;
 
 import ru.mirea.autosalon.service.StatisticsService;
 
-/**
- * Главное меню информационной системы автосалона.
- */
 public class MainMenu extends AbstractMenu {
-
     private static final String LINE = "=".repeat(52);
 
     public MainMenu(ConsoleInput input, ClientMenu clientMenu, CarMenu carMenu, TestDriveRequestMenu requestMenu,

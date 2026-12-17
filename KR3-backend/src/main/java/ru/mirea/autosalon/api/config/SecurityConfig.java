@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -26,14 +27,11 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
- 
 @Configuration
 @EnableMethodSecurity
 public class SecurityConfig {
-
     @Bean
     public PasswordEncoder passwordEncoder() {
-         
         return new BCryptPasswordEncoder(12);
     }
 
@@ -60,29 +58,11 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").hasRole("ADMIN")
                         .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
 
-                         
-
-
-
                         .requestMatchers("/actuator/**").hasRole("ADMIN")
 
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                         
-
-
-
-
-
-
                         .requestMatchers("/api/**").authenticated()
-
-                         
-
-
-
-
-
 
                         .anyRequest().permitAll())
                 .exceptionHandling(ex -> ex
@@ -117,18 +97,12 @@ public class SecurityConfig {
                         .frameOptions(frame -> frame.deny())
                         .contentTypeOptions(Customizer.withDefaults())
                         .referrerPolicy(referrer -> referrer.policy(
-                                org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                                ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicyHeader(policy -> policy.policy("camera=(), microphone=(), geolocation=()")))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(passwordChangeFilter, JwtAuthenticationFilter.class);
         return http.build();
     }
-
-     
-
-
-
-
 
     private boolean wantsHtml(HttpServletRequest request) {
         String uri = request.getRequestURI();
@@ -139,10 +113,6 @@ public class SecurityConfig {
         String accept = request.getHeader("Accept");
         return accept != null && accept.contains(MediaType.TEXT_HTML_VALUE);
     }
-
-     
-
-
 
     private void forwardHtmlError(HttpServletRequest request,
                                   HttpServletResponse response,

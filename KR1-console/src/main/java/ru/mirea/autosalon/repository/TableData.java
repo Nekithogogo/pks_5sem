@@ -2,12 +2,7 @@ package ru.mirea.autosalon.repository;
 
 import java.util.List;
 
-/**
- * Содержимое таблицы в «сыром» виде: заголовок, названия столбцов и строки значений.
- * Используется для пункта меню «Вывести таблицы базы данных».
- */
 public class TableData {
-
     private final String title;
     private final List<String> columns;
     private final List<List<String>> rows;

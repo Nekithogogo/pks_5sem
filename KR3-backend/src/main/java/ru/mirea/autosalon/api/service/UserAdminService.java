@@ -25,7 +25,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
- 
 @Service
 public class UserAdminService {
     private final UserAccountRepository users;
@@ -83,7 +82,8 @@ public class UserAdminService {
         user.setRoles(roles);
         if (!request.enabled()) sessions.revokeAllForUser(id, Instant.now());
         users.flush();
-        audit.record("USER_UPDATED", "USER", id, "Изменён пользователь " + email, Map.of("roles", roles, "enabled", request.enabled()));
+        audit.record("USER_UPDATED", "USER", id, "Изменён пользователь " + email,
+                Map.of("roles", roles, "enabled", request.enabled()));
         return toResponse(user);
     }
 

@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface RequestRepository extends JpaRepository<TestDriveRequest, Long>, JpaSpecificationExecutor<TestDriveRequest> {
+public interface RequestRepository
+        extends JpaRepository<TestDriveRequest, Long>, JpaSpecificationExecutor<TestDriveRequest> {
     Optional<TestDriveRequest> findByPublicId(UUID publicId);
 
     Optional<TestDriveRequest> findByExternalIdIgnoreCase(String externalId);

@@ -1,5 +1,4 @@
 @echo off
-rem Start PostgreSQL in Docker, then the JavaFX desktop app. Requires JDK 21+.
 cd /d "%~dp0"
 where docker >nul 2>&1
 if errorlevel 1 (

@@ -5,13 +5,8 @@ import ru.mirea.autosalon.api.error.BadRequestException;
 
 import java.util.Locale;
 
- 
 @Component
 public class PasswordPolicy {
-
-     
-
-
     public void validate(String password, String email) {
         if (password == null || password.length() < 12 || password.length() > 128) {
             throw new BadRequestException("Пароль должен содержать от 12 до 128 символов");

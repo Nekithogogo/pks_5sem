@@ -16,15 +16,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
 
- 
-
-
-
-
-
-
 public class DatabaseManager {
-
     private static final String CONFIG_FILE = "database.properties";
     private static final int LOGIN_TIMEOUT_SECONDS = 5;
 
@@ -39,7 +31,6 @@ public class DatabaseManager {
         DriverManager.setLoginTimeout(LOGIN_TIMEOUT_SECONDS);
     }
 
-     
     public static DatabaseManager fromConfig() {
         Properties properties = new Properties();
         try (InputStream resource = DatabaseManager.class.getClassLoader().getResourceAsStream(CONFIG_FILE)) {
@@ -69,11 +60,6 @@ public class DatabaseManager {
         return value.trim();
     }
 
-     
-
-
-
-
     public Connection getConnection() {
         try {
             return DriverManager.getConnection(url, user, password);
@@ -81,11 +67,6 @@ public class DatabaseManager {
             throw new DatabaseConnectionException(describeConnectionProblem(e), e);
         }
     }
-
-     
-
-
-
 
     private String describeConnectionProblem(SQLException e) {
         String sqlState = e.getSQLState() == null ? "" : e.getSQLState();
@@ -105,7 +86,6 @@ public class DatabaseManager {
                 + ". Подробности: " + details;
     }
 
-     
     public String checkConnection() {
         try (Connection connection = getConnection()) {
             DatabaseMetaData metaData = connection.getMetaData();

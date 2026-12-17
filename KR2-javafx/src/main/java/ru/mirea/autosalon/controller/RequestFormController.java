@@ -20,21 +20,13 @@ import ru.mirea.autosalon.service.TestDriveRequestService;
 import ru.mirea.autosalon.ui.FxSupport;
 import ru.mirea.autosalon.util.Formats;
 
- 
-
-
-
-
-
 public class RequestFormController extends AbstractFormController<TestDriveRequest> {
-
     private static final int TIME_STEP_MINUTES = 15;
     private static final String DEFAULT_TIME = "10:00";
     private static final String DEFAULT_DURATION = "30";
 
     private final AppContext context;
 
-     
     private TestDriveRequest request;
 
     @FXML
@@ -71,7 +63,6 @@ public class RequestFormController extends AbstractFormController<TestDriveReque
                 + TestDriveRequestService.MAX_ACTIVE_REQUESTS_PER_CLIENT + " активных заявок.");
     }
 
-     
     public void setRequest(TestDriveRequest request) {
         this.request = request;
         clientBox.getItems().setAll(context.clientService().getAll());
@@ -85,7 +76,6 @@ public class RequestFormController extends AbstractFormController<TestDriveReque
             return;
         }
 
-         
         if (!cars.contains(request.getCar())) {
             cars.add(0, request.getCar());
         }
@@ -115,7 +105,6 @@ public class RequestFormController extends AbstractFormController<TestDriveReque
         String comment = optionalText(commentArea, "Комментарий", TestDriveRequestService.MAX_COMMENT_LENGTH);
         LocalDateTime scheduledAt = date.atTime(time);
 
-         
         TestDriveRequestService service = context.requestService();
         if (request == null) {
             return service.create(client.getId(), car.getId(), scheduledAt, duration, comment);
@@ -123,7 +112,6 @@ public class RequestFormController extends AbstractFormController<TestDriveReque
         return service.update(request.getId(), car.getId(), scheduledAt, duration, comment);
     }
 
-     
     private static List<String> timeSlots() {
         List<String> slots = new ArrayList<>();
         LocalTime time = TestDriveRequestService.OPENING_TIME;

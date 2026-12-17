@@ -2,12 +2,7 @@ package ru.mirea.autosalon.model;
 
 import java.math.BigDecimal;
 
- 
-
-
-
 public class Car extends BaseEntity {
-
     private String brand;
     private String model;
     private int manufactureYear;
@@ -19,7 +14,6 @@ public class Car extends BaseEntity {
     public Car() {
     }
 
-     
     public Car(String brand, String model, int manufactureYear, String vin, String color,
                BigDecimal price, CarStatus status) {
         this.brand = brand;
@@ -31,14 +25,12 @@ public class Car extends BaseEntity {
         this.status = status;
     }
 
-     
     public Car(Long id, String brand, String model, int manufactureYear, String vin, String color,
                BigDecimal price, CarStatus status) {
         this(brand, model, manufactureYear, vin, color, price, status);
         setId(id);
     }
 
-     
     public String getTitle() {
         return brand + " " + model;
     }

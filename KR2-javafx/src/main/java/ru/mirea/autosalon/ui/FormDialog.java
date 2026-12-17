@@ -16,21 +16,9 @@ import ru.mirea.autosalon.controller.FormController;
 import java.util.Optional;
 import java.util.function.Consumer;
 
- 
-
-
-
-
-
-
 public final class FormDialog {
-
     private FormDialog() {
     }
-
-     
-
-
 
     public static <R, C extends FormController<R>> Optional<R> show(Window owner, String fxmlFile, AppContext context,
                                                                     Consumer<C> setup) {
@@ -59,8 +47,7 @@ public final class FormDialog {
         saveButton.addEventFilter(ActionEvent.ACTION, event -> {
             if (!controller.save()) {
                 event.consume();
-                 
-                 
+
                 Platform.runLater(() -> pane.getScene().getWindow().sizeToScene());
             }
         });

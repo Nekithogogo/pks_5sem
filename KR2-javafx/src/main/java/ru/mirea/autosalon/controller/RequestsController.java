@@ -49,11 +49,9 @@ import ru.mirea.autosalon.ui.ViewLoader;
 import ru.mirea.autosalon.util.Formats;
 
 public class RequestsController {
-
     private final AppContext context;
     private final TestDriveRequestService requestService;
 
-     
     private final ObservableList<TestDriveRequest> requests = FXCollections.observableArrayList();
     private final FilteredList<TestDriveRequest> filteredRequests = new FilteredList<>(requests);
     private final SortedList<TestDriveRequest> sortedRequests = new SortedList<>(filteredRequests);
@@ -61,7 +59,6 @@ public class RequestsController {
     private final Map<TestDriveSortOption, TableColumn<TestDriveRequest, ?>> sortColumns =
             new EnumMap<>(TestDriveSortOption.class);
 
-     
     private Runnable onDataChanged = () -> {
     };
 
@@ -132,7 +129,6 @@ public class RequestsController {
         this.requestService = context.requestService();
     }
 
-     
     @FXML
     private void initialize() {
         setupColumns();
@@ -140,8 +136,7 @@ public class RequestsController {
         setupSorting();
 
         requestTable.setItems(sortedRequests);
-         
-         
+
         sortedRequests.comparatorProperty().bind(requestTable.comparatorProperty());
 
         requestTable.setRowFactory(table -> {
@@ -170,9 +165,6 @@ public class RequestsController {
         this.onDataChanged = Objects.requireNonNull(onDataChanged);
     }
 
-     
-
-     
     public void reload() {
         Long selectedId = selectedRequest().map(TestDriveRequest::getId).orElse(null);
         try {
@@ -200,8 +192,6 @@ public class RequestsController {
                 .orElse(brands.get(0)));
     }
 
-     
-
     @FXML
     private void handleAdd() {
         try {
@@ -220,7 +210,6 @@ public class RequestsController {
             return;
         }
         try {
-             
             requestService.checkEditable(selected.get());
             FormDialog.<TestDriveRequest, RequestFormController>show(window(), "request-form.fxml", context,
                             form -> form.setRequest(selected.get()))
@@ -255,7 +244,7 @@ public class RequestsController {
                 + request.getCar().getTitle() + "\nТекущий статус: " + current.getDisplayName());
         dialog.setContentText("Новый статус:");
         dialog.getDialogPane().getStylesheets().add(ViewLoader.stylesheet());
-         
+
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.OK)).setText("Сменить статус");
         ((Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL)).setText("Отмена");
 
@@ -298,7 +287,6 @@ public class RequestsController {
         reload();
     }
 
-     
     @FXML
     private void handleExport() {
         if (sortedRequests.isEmpty()) {
@@ -337,8 +325,6 @@ public class RequestsController {
         onDataChanged.run();
     }
 
-     
-
     private void setupColumns() {
         idColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getId()));
         scheduledColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getScheduledAt()));
@@ -349,7 +335,7 @@ public class RequestsController {
         phoneColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getClient().getPhone()));
         carColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getCar().getTitle()));
         carColumn.setComparator(Formats.russianOrder());
-         
+
         statusColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getStatus()));
         statusColumn.setCellFactory(FxSupport.statusCell());
         createdColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue().getCreatedAt()));
@@ -371,7 +357,6 @@ public class RequestsController {
         FxSupport.setupDatePicker(fromDatePicker);
         FxSupport.setupDatePicker(toDatePicker);
 
-         
         searchField.textProperty().addListener((observable, oldValue, newValue) -> applyFilter());
         statusFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter());
         brandFilter.valueProperty().addListener((observable, oldValue, newValue) -> applyFilter());
@@ -380,7 +365,6 @@ public class RequestsController {
         upcomingOnlyCheck.selectedProperty().addListener((observable, oldValue, newValue) -> applyFilter());
     }
 
-     
     private void applyFilter() {
         RequestFilter filter = new RequestFilter(
                 searchField.getText(),
@@ -426,10 +410,6 @@ public class RequestsController {
         sortBox.setValue(TestDriveSortOption.BY_SCHEDULED_AT);
     }
 
-     
-
-
-
     private void applySort() {
         TestDriveSortOption option = sortBox.getValue();
         if (option == null) {
@@ -443,9 +423,6 @@ public class RequestsController {
         requestTable.sort();
     }
 
-     
-
-     
     private void showDetails(TestDriveRequest request) {
         if (request == null) {
             detailsTitle.setText("Выберите заявку в таблице");

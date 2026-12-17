@@ -15,12 +15,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.function.Function;
 
-/**
- * Безопасное чтение данных из консоли. При некорректном вводе (текст вместо числа, неверный формат даты)
- * выводится сообщение об ошибке и значение запрашивается повторно — программа не завершается аварийно.
- */
 public class ConsoleInput {
-
     private final BufferedReader reader;
     private final PrintStream out;
 
@@ -33,10 +28,6 @@ public class ConsoleInput {
         this.out = out;
     }
 
-    /**
-     * Кодировка, в которой консоль передаёт введённый текст. В окне Windows это обычно cp866,
-     * в IntelliJ IDEA — UTF-8. Java сообщает её через свойство stdout.encoding (sun.stdout.encoding в Java 17).
-     */
     private static Charset detectConsoleCharset() {
         for (String property : new String[]{"stdout.encoding", "sun.stdout.encoding"}) {
             String name = System.getProperty(property);
@@ -47,7 +38,6 @@ public class ConsoleInput {
         return Charset.defaultCharset();
     }
 
-    /** Читает строку (без пробелов по краям). Подсказка выводится в формате «prompt: ». */
     public String readLine(String prompt) {
         out.print(prompt + ": ");
         out.flush();
@@ -62,19 +52,16 @@ public class ConsoleInput {
         }
     }
 
-    /** Необязательный текст: пустая строка превращается в null. */
     public String readOptionalLine(String prompt) {
         String value = readLine(prompt);
         return value.isEmpty() ? null : value;
     }
 
-    /** Текст с возможностью оставить текущее значение (Enter). */
     public String readLineOrKeep(String prompt, String current) {
         String value = readLine(prompt + " [" + Formats.orDash(current) + "]");
         return value.isEmpty() ? current : value;
     }
 
-    /** Необязательный текст при редактировании: Enter — оставить, «-» — очистить. */
     public String readOptionalLineOrKeep(String prompt, String current) {
         String value = readLine(prompt + " [" + Formats.orDash(current) + "] (\"-\" - очистить)");
         if (value.isEmpty()) {
@@ -101,13 +88,11 @@ public class ConsoleInput {
                     return number;
                 }
             } catch (NumberFormatException ignored) {
-                // сообщение об ошибке выводится ниже
             }
             out.println("Ошибка: введите целое число от " + min + " до " + max + ".");
         }
     }
 
-    /** Номер пункта меню от 0 до maxItem. */
     public int readMenuChoice(int maxItem) {
         while (true) {
             String value = readLine("Выберите действие");
@@ -117,13 +102,11 @@ public class ConsoleInput {
                     return choice;
                 }
             } catch (NumberFormatException ignored) {
-                // сообщение об ошибке выводится ниже
             }
             out.println("Ошибка: введите номер пункта меню от 0 до " + maxItem + ".");
         }
     }
 
-    /** Идентификатор записи: целое положительное число. */
     public long readId(String prompt) {
         while (true) {
             String value = readLine(prompt);
@@ -180,7 +163,6 @@ public class ConsoleInput {
                 current, Formats::dateTime);
     }
 
-    /** Денежная сумма: допускаются пробелы между разрядами и запятая, например «3 850 000» или «999,99». */
     public BigDecimal readMoney(String prompt) {
         return readParsed(prompt, ConsoleInput::parseMoney, "введите сумму числом, например 3850000.");
     }
@@ -190,7 +172,6 @@ public class ConsoleInput {
                 current, Formats::money);
     }
 
-    /** Вопрос «да/нет». */
     public boolean confirm(String question) {
         while (true) {
             String answer = readLine(question + " (д/н)").toLowerCase();
@@ -206,14 +187,12 @@ public class ConsoleInput {
         }
     }
 
-    /** Выбор одного варианта из списка по номеру. */
     public <T> T choose(String title, List<T> options, Function<T, String> label) {
         printOptions(title, options, label);
         int index = readIntInRange("Ваш выбор", 1, options.size());
         return options.get(index - 1);
     }
 
-    /** Выбор варианта из списка с возможностью оставить текущий (Enter). */
     public <T> T chooseOrKeep(String title, List<T> options, Function<T, String> label, T current) {
         printOptions(title, options, label);
         while (true) {
@@ -227,7 +206,6 @@ public class ConsoleInput {
                     return options.get(index - 1);
                 }
             } catch (NumberFormatException ignored) {
-                // сообщение об ошибке выводится ниже
             }
             out.println("Ошибка: введите целое число от 1 до " + options.size() + " или нажмите Enter.");
         }

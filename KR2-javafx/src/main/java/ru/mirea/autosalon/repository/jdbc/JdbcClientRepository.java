@@ -13,11 +13,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
- 
-
-
 public class JdbcClientRepository extends AbstractJdbcRepository implements ClientRepository {
-
     private static final String SELECT_CLIENTS =
             "SELECT id, full_name, phone, email, birth_date, license_number, registered_at FROM clients";
 
@@ -29,7 +25,7 @@ public class JdbcClientRepository extends AbstractJdbcRepository implements Clie
     public Client save(Client client) {
         String sql = "INSERT INTO clients (full_name, phone, email, birth_date, license_number) "
                 + "VALUES (?, ?, ?, ?, ?)";
-         
+
         try (Connection connection = getConnection();
              PreparedStatement statement = connection.prepareStatement(sql, new String[]{"id", "registered_at"})) {
             statement.setString(1, client.getFullName());
@@ -111,12 +107,6 @@ public class JdbcClientRepository extends AbstractJdbcRepository implements Clie
                 resultSet -> mapClient(resultSet, ""),
                 "поиск клиента по номеру водительского удостоверения");
     }
-
-     
-
-
-
-
 
     static Client mapClient(ResultSet resultSet, String prefix) throws SQLException {
         return new Client(

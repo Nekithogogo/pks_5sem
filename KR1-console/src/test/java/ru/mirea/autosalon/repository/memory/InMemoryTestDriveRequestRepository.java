@@ -11,7 +11,6 @@ import java.util.function.Predicate;
 
 public class InMemoryTestDriveRequestRepository extends InMemoryCrudRepository<TestDriveRequest>
         implements TestDriveRequestRepository {
-
     @Override
     public TestDriveRequest save(TestDriveRequest request) {
         request.setCreatedAt(LocalDateTime.now());

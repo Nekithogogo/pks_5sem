@@ -1,7 +1,5 @@
 package ru.mirea.autosalon.api.controller;
 
-import jakarta.servlet.http.Cookie;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
@@ -27,7 +25,6 @@ import ru.mirea.autosalon.api.service.AuthService;
 import java.time.Duration;
 import java.time.Instant;
 
- 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -41,7 +38,6 @@ public class AuthController {
         this.properties = properties;
     }
 
-     
     @PostMapping("/login")
     public AuthResponse login(@Valid @RequestBody LoginRequest request, HttpServletResponse response) {
         AuthResponse issued = auth.login(request);
@@ -53,7 +49,6 @@ public class AuthController {
         return issued;
     }
 
-     
     @PostMapping("/refresh")
     public AuthResponse refresh(@RequestBody(required = false) RefreshRequest request,
                                 @CookieValue(name = REFRESH_COOKIE, required = false) String cookie,
@@ -69,7 +64,6 @@ public class AuthController {
         return issued;
     }
 
-     
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestBody(required = false) RefreshRequest request,
                                        @CookieValue(name = REFRESH_COOKIE, required = false) String cookie,
@@ -90,10 +84,6 @@ public class AuthController {
         auth.changePassword(request);
         return ResponseEntity.noContent().build();
     }
-
-     
-
-
 
     @PostMapping("/change-initial-password")
     public ResponseEntity<Void> changeInitialPassword(
@@ -121,14 +111,6 @@ public class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
-     
-
-
-
-
-
-
-
     private void syncSwaggerCookie(HttpServletResponse response, AuthResponse issued) {
         boolean admin = issued.user().roles().contains(Role.ADMIN);
         boolean permanentPassword = !issued.user().passwordChangeRequired();
@@ -151,7 +133,6 @@ public class AuthController {
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
-     
     private void clearSwaggerCookie(HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(SWAGGER_COOKIE, "")
                 .httpOnly(true)

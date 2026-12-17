@@ -23,20 +23,14 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-/**
- * Бизнес-логика заявок на тест-драйв: создание, изменение, смена статуса, удаление,
- * поиск, фильтрация и сортировка. Все бизнес-правила проверяются здесь, а не в меню.
- */
 public class TestDriveRequestService {
-
-    /** Часы работы автосалона: тест-драйв должен начаться и закончиться в это время. */
     public static final LocalTime OPENING_TIME = LocalTime.of(9, 0);
     public static final LocalTime CLOSING_TIME = LocalTime.of(21, 0);
     public static final int MIN_DURATION_MINUTES = 15;
     public static final int MAX_DURATION_MINUTES = 120;
-    /** Записаться можно не дальше чем на 60 дней вперёд. */
+
     public static final int MAX_DAYS_AHEAD = 60;
-    /** У одного клиента не больше 3 активных (новых или подтверждённых) заявок. */
+
     public static final int MAX_ACTIVE_REQUESTS_PER_CLIENT = 3;
     public static final int MAX_COMMENT_LENGTH = 500;
 
@@ -55,8 +49,6 @@ public class TestDriveRequestService {
         this.carRepository = carRepository;
         this.clock = clock;
     }
-
-    // ------------------------------------------------------------------ CRUD
 
     public List<TestDriveRequest> getAll() {
         return requestRepository.findAll();
@@ -82,7 +74,6 @@ public class TestDriveRequestService {
         return getById(saved.getId());
     }
 
-    /** Изменяет автомобиль, время, длительность и комментарий. Клиента в заявке поменять нельзя. */
     public TestDriveRequest update(long id, long carId, LocalDateTime scheduledAt, int durationMinutes,
                                    String comment) {
         TestDriveRequest request = getById(id);
@@ -114,7 +105,6 @@ public class TestDriveRequestService {
         return getById(id);
     }
 
-    /** Бизнес-правило: закрытую заявку (завершена, отменена, неявка) редактировать нельзя. */
     public void checkEditable(TestDriveRequest request) {
         if (request.getStatus().isFinal()) {
             throw new BusinessException("Заявку №" + request.getId() + " в статусе \""
@@ -122,10 +112,6 @@ public class TestDriveRequestService {
         }
     }
 
-    /**
-     * Меняет статус заявки с проверкой жизненного цикла:
-     * NEW -> CONFIRMED / CANCELLED, CONFIRMED -> COMPLETED / NO_SHOW / CANCELLED.
-     */
     public TestDriveRequest changeStatus(long id, TestDriveStatus newStatus) {
         if (newStatus == null) {
             throw new ValidationException("Новый статус заявки не указан.");
@@ -170,8 +156,6 @@ public class TestDriveRequestService {
                 .collect(Collectors.joining(", ")) + ".";
     }
 
-    // ------------------------------------------------------------------ Поиск (SQL-запросы в репозитории)
-
     public List<TestDriveRequest> searchByClientName(String namePart) {
         return requestRepository.searchByClientName(requireSearchText(namePart));
     }
@@ -195,8 +179,6 @@ public class TestDriveRequestService {
         return requestRepository.findByDate(date);
     }
 
-    // ------------------------------------------------------------------ Фильтрация (Stream API)
-
     public List<TestDriveRequest> filterByStatus(TestDriveStatus status) {
         return filter(request -> request.getStatus() == status);
     }
@@ -211,7 +193,6 @@ public class TestDriveRequestService {
         return filter(request -> request.getCar().getId() == carId);
     }
 
-    /** Заявки, тест-драйв по которым назначен на период с from по to включительно. */
     public List<TestDriveRequest> filterByPeriod(LocalDate from, LocalDate to) {
         if (from == null || to == null) {
             throw new ValidationException("Не указаны границы периода.");
@@ -226,7 +207,6 @@ public class TestDriveRequestService {
         });
     }
 
-    /** Предстоящие тест-драйвы: активные заявки, время которых ещё не наступило. */
     public List<TestDriveRequest> filterUpcoming() {
         LocalDateTime now = LocalDateTime.now(clock);
         return filter(request -> request.isActive() && request.getScheduledAt().isAfter(now));
@@ -239,8 +219,6 @@ public class TestDriveRequestService {
                 .toList();
     }
 
-    // ------------------------------------------------------------------ Сортировка (Comparator)
-
     public List<TestDriveRequest> getAllSorted(TestDriveSortOption option, boolean ascending) {
         Comparator<TestDriveRequest> comparator = ascending ? option.getComparator() : option.getComparator().reversed();
         return requestRepository.findAll().stream()
@@ -248,21 +226,16 @@ public class TestDriveRequestService {
                 .toList();
     }
 
-    // ------------------------------------------------------------------ Бизнес-правила
-
-    /** Бизнес-правило: нельзя указать в заявке несуществующего клиента. */
     private Client findClient(long clientId) {
         return clientRepository.findById(clientId)
                 .orElseThrow(() -> new EntityNotFoundException("Клиент с ID " + clientId + " не найден"));
     }
 
-    /** Бизнес-правило: нельзя указать в заявке несуществующий автомобиль. */
     private Car findCar(long carId) {
         return carRepository.findById(carId)
                 .orElseThrow(() -> new EntityNotFoundException("Автомобиль с ID " + carId + " не найден"));
     }
 
-    /** Бизнес-правило: на тест-драйв можно записать только автомобиль в статусе «В наличии». */
     private void checkCarAvailable(Car car) {
         if (!car.isAvailableForTestDrive()) {
             throw new BusinessException("Автомобиль " + car.getTitle() + " (ID " + car.getId() + ") недоступен"
@@ -270,7 +243,6 @@ public class TestDriveRequestService {
         }
     }
 
-    /** Бизнес-правило: тест-драйв в будущем, не дальше 60 дней, в часы работы салона, длительность 15–120 мин. */
     private void checkSchedule(LocalDateTime scheduledAt, int durationMinutes) {
         if (scheduledAt == null) {
             throw new ValidationException("Дата и время тест-драйва обязательны.");
@@ -299,7 +271,6 @@ public class TestDriveRequestService {
         }
     }
 
-    /** Бизнес-правило: у клиента не больше {@value #MAX_ACTIVE_REQUESTS_PER_CLIENT} активных заявок. */
     private void checkActiveRequestsLimit(Client client) {
         long activeCount = requestRepository.findByClientId(client.getId()).stream()
                 .filter(TestDriveRequest::isActive)
@@ -311,10 +282,6 @@ public class TestDriveRequestService {
         }
     }
 
-    /**
-     * Бизнес-правило: автомобиль не может участвовать в двух тест-драйвах одновременно,
-     * и клиент не может быть записан на два тест-драйва в одно и то же время.
-     */
     private void checkNoTimeConflicts(Client client, Car car, LocalDateTime start, int durationMinutes,
                                       Long excludedRequestId) {
         LocalDateTime end = start.plusMinutes(durationMinutes);

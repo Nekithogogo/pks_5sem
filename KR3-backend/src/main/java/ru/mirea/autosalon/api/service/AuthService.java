@@ -12,6 +12,7 @@ import ru.mirea.autosalon.api.dto.AuthDtos.InitialPasswordChangeRequest;
 import ru.mirea.autosalon.api.dto.AuthDtos.CurrentUser;
 import ru.mirea.autosalon.api.dto.AuthDtos.LoginRequest;
 import ru.mirea.autosalon.api.error.AuthenticationFailedException;
+import ru.mirea.autosalon.api.error.BadRequestException;
 import ru.mirea.autosalon.api.repository.RefreshSessionRepository;
 import ru.mirea.autosalon.api.repository.UserAccountRepository;
 import ru.mirea.autosalon.api.security.CurrentUserService;
@@ -30,9 +31,6 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-
- 
-
 
 @Service
 public class AuthService {
@@ -64,16 +62,15 @@ public class AuthService {
         this.properties = properties;
         this.metadata = metadata;
         this.audit = audit;
-         
+
         this.dummyHash = passwordEncoder.encode("constant-dummy-password-never-used");
     }
 
-     
     @Transactional
     public AuthResponse login(LoginRequest request) {
         String email = normalizeEmail(request.email());
         UserAccount user = users.findByEmailIgnoreCase(email).orElse(null);
-         
+
         String hash = user == null ? dummyHash : user.getPasswordHash();
         boolean passwordMatches = passwordEncoder.matches(request.password(), hash);
         if (user == null || !user.isEnabled() || attempts.isLocked(user) || !passwordMatches) {
@@ -82,12 +79,10 @@ public class AuthService {
         }
         attempts.recordSuccess(user.getId());
         AuthResponse response = issueSession(user);
-        audit.recordAs(user.getId(), user.getEmail(), "LOGIN_SUCCESS", "USER", user.getId(), "Успешный вход", Map.of("clientType", request.effectiveClientType().name()));
+        audit.recordAs(user.getId(), user.getEmail(), "LOGIN_SUCCESS", "USER", user.getId(), "Успешный вход",
+                Map.of("clientType", request.effectiveClientType().name()));
         return response;
     }
-
-     
-
 
     @Transactional(noRollbackFor = AuthenticationFailedException.class)
     public AuthResponse refresh(String rawToken) {
@@ -97,7 +92,6 @@ public class AuthService {
         RefreshSession old = sessions.findByTokenHash(hash(rawToken)).orElseThrow(AuthenticationFailedException::new);
         Instant now = Instant.now();
         if (old.getRevokedAt() != null) {
-             
             if (old.getReplacedBy() != null) {
                 sessions.revokeAllForUser(old.getUser().getId(), now);
                 audit.record("REFRESH_REUSE_DETECTED", "USER", old.getUser().getId(),
@@ -123,7 +117,6 @@ public class AuthService {
         return new AuthResponse(access.token(), access.expiresAt(), nextRaw, nextExpiry, toCurrentUser(old.getUser()));
     }
 
-     
     @Transactional
     public void logout(String rawToken) {
         if (rawToken == null || rawToken.isBlank() || rawToken.length() > 512) return;
@@ -132,17 +125,10 @@ public class AuthService {
         });
     }
 
-     
     @Transactional(readOnly = true)
     public CurrentUser me() {
         return toCurrentUser(currentUser.requireEntity());
     }
-
-     
-
-
-
-
 
     @Transactional
     public void changePassword(ChangePasswordRequest request) {
@@ -153,29 +139,20 @@ public class AuthService {
 
         applyNewPassword(user, request.newPassword());
 
-         
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
         users.saveAndFlush(user);
 
-         
         sessions.revokeAllForUser(user.getId(), Instant.now());
         audit.record("PASSWORD_CHANGED", "USER", user.getId(), "Пользователь изменил пароль", Map.of());
     }
-
-     
-
-
-
-
-
 
     @Transactional
     public void changeInitialPassword(InitialPasswordChangeRequest request) {
         UserAccount user = currentUser.requireEntity();
 
         if (!user.isPasswordChangeRequired()) {
-            throw new ru.mirea.autosalon.api.error.BadRequestException(
+            throw new BadRequestException(
                     "Первичная смена пароля для этой учётной записи уже выполнена");
         }
 
@@ -183,18 +160,16 @@ public class AuthService {
         user.setFailedLoginAttempts(0);
         user.setLockedUntil(null);
 
-         
         users.saveAndFlush(user);
 
         audit.record("INITIAL_PASSWORD_CHANGED", "USER", user.getId(),
                 "Пользователь заменил временный пароль", Map.of());
     }
 
-     
     private void applyNewPassword(UserAccount user, String newPassword) {
         passwordPolicy.validate(newPassword, user.getEmail());
         if (passwordEncoder.matches(newPassword, user.getPasswordHash())) {
-            throw new ru.mirea.autosalon.api.error.BadRequestException(
+            throw new BadRequestException(
                     "Новый пароль должен отличаться от текущего");
         }
         user.setPasswordHash(passwordEncoder.encode(newPassword));
@@ -234,7 +209,6 @@ public class AuthService {
                 user.isPasswordChangeRequired());
     }
 
-     
     private static final class SetCopy {
         private SetCopy() { }
         private static <T> java.util.Set<T> copy(java.util.Set<T> value) { return java.util.Set.copyOf(value); }

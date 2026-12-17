@@ -5,11 +5,7 @@ import ru.mirea.autosalon.service.ClientService;
 
 import java.time.LocalDate;
 
-/**
- * Меню «Клиенты»: просмотр, добавление, изменение и удаление клиентов.
- */
 public class ClientMenu extends AbstractMenu {
-
     private final ClientService clientService;
 
     public ClientMenu(ConsoleInput input, ClientService clientService) {

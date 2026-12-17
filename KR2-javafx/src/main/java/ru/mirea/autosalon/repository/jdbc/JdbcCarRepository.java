@@ -12,11 +12,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
- 
-
-
 public class JdbcCarRepository extends AbstractJdbcRepository implements CarRepository {
-
     private static final String SELECT_CARS =
             "SELECT id, brand, model, manufacture_year, vin, color, price, status FROM cars";
 
@@ -96,11 +92,6 @@ public class JdbcCarRepository extends AbstractJdbcRepository implements CarRepo
                 resultSet -> mapCar(resultSet, ""),
                 "поиск автомобиля по VIN");
     }
-
-     
-
-
-
 
     static Car mapCar(ResultSet resultSet, String prefix) throws SQLException {
         return new Car(

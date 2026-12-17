@@ -10,12 +10,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
- 
-
-
-
-
-
 @Service
 public class LoginAttemptService {
     private static final int MAX_FAILURES = 5;
@@ -25,7 +19,6 @@ public class LoginAttemptService {
         this.users = users;
     }
 
-     
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailure(UUID userId) {
         users.findById(userId).ifPresent(user -> {
@@ -38,7 +31,6 @@ public class LoginAttemptService {
         });
     }
 
-     
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordSuccess(UUID userId) {
         users.findById(userId).ifPresent(user -> {
@@ -47,7 +39,6 @@ public class LoginAttemptService {
         });
     }
 
-     
     public boolean isLocked(UserAccount user) {
         return user.getLockedUntil() != null && user.getLockedUntil().isAfter(Instant.now());
     }

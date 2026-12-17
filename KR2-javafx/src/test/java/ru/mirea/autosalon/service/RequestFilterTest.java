@@ -22,9 +22,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
- 
 class RequestFilterTest {
-
     private static final LocalDateTime NOW = LocalDateTime.of(2026, 10, 5, 10, 0);
 
     private TestDriveRequestService service;
@@ -60,7 +58,7 @@ class RequestFilterTest {
     @Test
     void searchLooksIntoSeveralFields() {
         assertThat(idsMatching(new RequestFilter("иванов", null, null, null, null, false))).containsExactly(1L, 3L);
-         
+
         assertThat(idsMatching(new RequestFilter("(926) 234", null, null, null, null, false)))
                 .containsExactly(2L, 4L);
         assertThat(idsMatching(new RequestFilter("000", null, null, null, null, false))).isEmpty();
@@ -82,7 +80,7 @@ class RequestFilterTest {
         LocalDate today = NOW.toLocalDate();
         assertThat(idsMatching(new RequestFilter(null, null, null, today.plusDays(1), today.plusDays(2), false)))
                 .containsExactly(2L, 3L);
-         
+
         assertThat(idsMatching(new RequestFilter(null, null, null, null, null, true))).containsExactly(2L, 3L);
     }
 

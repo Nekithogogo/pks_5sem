@@ -15,7 +15,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
- 
 @Component
 public class BootstrapAdmin implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(BootstrapAdmin.class);

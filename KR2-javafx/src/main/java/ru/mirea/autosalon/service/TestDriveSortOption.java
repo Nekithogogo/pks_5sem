@@ -5,12 +5,7 @@ import ru.mirea.autosalon.util.Formats;
 
 import java.util.Comparator;
 
- 
-
-
-
 public enum TestDriveSortOption {
-
     BY_SCHEDULED_AT("По дате и времени тест-драйва",
             Comparator.comparing(TestDriveRequest::getScheduledAt)),
     BY_CREATED_AT("По дате создания заявки",
@@ -29,7 +24,7 @@ public enum TestDriveSortOption {
 
     TestDriveSortOption(String displayName, Comparator<TestDriveRequest> comparator) {
         this.displayName = displayName;
-         
+
         this.comparator = comparator.thenComparing(TestDriveRequest::getId);
     }
 

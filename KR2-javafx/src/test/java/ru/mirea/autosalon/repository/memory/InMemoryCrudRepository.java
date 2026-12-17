@@ -9,12 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
- 
-
-
-
 abstract class InMemoryCrudRepository<T extends BaseEntity> implements CrudRepository<T> {
-
     protected final Map<Long, T> storage = new LinkedHashMap<>();
     private long nextId = 1;
 

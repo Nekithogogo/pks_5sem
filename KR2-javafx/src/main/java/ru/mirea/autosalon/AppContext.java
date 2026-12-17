@@ -15,22 +15,12 @@ import ru.mirea.autosalon.util.DatabaseManager;
 
 import java.time.Clock;
 
- 
-
-
-
-
-
-
-
 public record AppContext(DatabaseManager databaseManager,
                          ClientService clientService,
                          CarService carService,
                          TestDriveRequestService requestService,
                          StatisticsService statisticsService,
                          ExportService exportService) {
-
-     
     public static AppContext create() {
         DatabaseManager databaseManager = DatabaseManager.fromConfig();
         Clock clock = Clock.systemDefaultZone();

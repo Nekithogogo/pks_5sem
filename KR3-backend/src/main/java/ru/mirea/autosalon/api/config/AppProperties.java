@@ -9,12 +9,6 @@ import org.springframework.validation.annotation.Validated;
 import java.util.Arrays;
 import java.util.List;
 
- 
-
-
-
-
-
 @Validated
 @ConfigurationProperties(prefix = "app")
 public record AppProperties(
@@ -22,8 +16,6 @@ public record AppProperties(
         @Valid Bootstrap bootstrap,
         @Valid Cors cors,
         boolean cookieSecure) {
-
-     
     public record Jwt(
             @NotBlank String secretBase64,
             @NotBlank String issuer,
@@ -31,17 +23,10 @@ public record AppProperties(
             @Min(1) long refreshDays) {
     }
 
-     
     public record Bootstrap(String email, String name, String password) {
     }
 
-     
     public record Cors(String allowedOrigins) {
-         
-
-
-
-
         public List<String> asList() {
             if (allowedOrigins == null || allowedOrigins.isBlank()) {
                 return List.of();
@@ -53,7 +38,6 @@ public record AppProperties(
         }
     }
 
-     
     public record ImportLimits(@Min(1) int maxRows) {
     }
 }

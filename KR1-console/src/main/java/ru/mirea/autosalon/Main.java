@@ -33,14 +33,7 @@ import ru.mirea.autosalon.util.ExcelExporter;
 import java.time.Clock;
 import java.util.List;
 
-/**
- * Точка входа в консольную информационную систему «Автосалон: заявки на тест-драйв».
- * <p>
- * Main только создаёт объекты всех слоёв, связывает их и запускает главное меню:
- * Console UI -> Service -> Repository (JDBC) -> PostgreSQL.
- */
 public class Main {
-
     public static void main(String[] args) {
         DatabaseManager databaseManager;
         try {
@@ -51,13 +44,11 @@ public class Main {
         }
         Clock clock = Clock.systemDefaultZone();
 
-        // Слой доступа к данным: репозитории на JDBC
         ClientRepository clientRepository = new JdbcClientRepository(databaseManager);
         CarRepository carRepository = new JdbcCarRepository(databaseManager);
         TestDriveRequestRepository requestRepository = new JdbcTestDriveRequestRepository(databaseManager);
         DatabaseTableRepository tableRepository = new DatabaseTableRepository(databaseManager);
 
-        // Слой бизнес-логики: сервисы получают репозитории через конструктор
         ClientService clientService = new ClientService(clientRepository, requestRepository, clock);
         CarService carService = new CarService(carRepository, requestRepository, clock);
         TestDriveRequestService requestService =
@@ -67,7 +58,6 @@ public class Main {
         ExportService exportService =
                 new ExportService(clientRepository, carRepository, requestRepository, statisticsService, clock);
 
-        // Слой пользовательского интерфейса: консольные меню
         ConsoleInput input = new ConsoleInput();
         List<DataExporter> exporters = List.of(new ExcelExporter(), new CsvExporter());
         MainMenu mainMenu = new MainMenu(input,

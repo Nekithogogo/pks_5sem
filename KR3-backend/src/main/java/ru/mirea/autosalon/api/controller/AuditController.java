@@ -11,7 +11,6 @@ import ru.mirea.autosalon.api.dto.PageResponse;
 import ru.mirea.autosalon.api.service.AuditService;
 import ru.mirea.autosalon.api.web.PageableFactory;
 
- 
 @RestController
 @RequestMapping("/api/admin/audit")
 @SecurityRequirement(name = "bearerAuth")

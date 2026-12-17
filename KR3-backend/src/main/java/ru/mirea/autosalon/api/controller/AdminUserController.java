@@ -22,7 +22,6 @@ import ru.mirea.autosalon.api.web.PageableFactory;
 
 import java.util.UUID;
 
- 
 @RestController
 @RequestMapping("/api/admin/users")
 @SecurityRequirement(name = "bearerAuth")

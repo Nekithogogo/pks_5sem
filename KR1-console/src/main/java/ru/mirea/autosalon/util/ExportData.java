@@ -8,11 +8,7 @@ import ru.mirea.autosalon.model.TestDriveStatistics;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/**
- * Снимок данных автосалона для экспорта: клиенты, автомобили, заявки и статистика.
- */
 public class ExportData {
-
     private final List<Client> clients;
     private final List<Car> cars;
     private final List<TestDriveRequest> requests;

@@ -16,17 +16,9 @@ import java.time.format.DateTimeParseException;
 import java.util.Locale;
 import java.util.function.Function;
 
- 
-
-
 public final class FxSupport {
-
     private FxSupport() {
     }
-
-     
-
-
 
     public static <S, V> Callback<TableColumn<S, V>, TableCell<S, V>> formattedCell(Function<V, String> format) {
         return column -> new TableCell<>() {
@@ -38,7 +30,6 @@ public final class FxSupport {
         };
     }
 
-     
     public static <S> Callback<TableColumn<S, TestDriveStatus>, TableCell<S, TestDriveStatus>> statusCell() {
         return column -> new TableCell<>() {
             @Override
@@ -55,7 +46,6 @@ public final class FxSupport {
         };
     }
 
-     
     public static <T extends BaseEntity> StringConverter<T> entityConverter() {
         return new StringConverter<>() {
             @Override
@@ -69,10 +59,6 @@ public final class FxSupport {
             }
         };
     }
-
-     
-
-
 
     public static void setupDatePicker(DatePicker picker) {
         picker.setPromptText("ДД.ММ.ГГГГ");
@@ -96,7 +82,6 @@ public final class FxSupport {
         });
     }
 
-     
     public static FileChooser csvFileChooser(String title, String defaultFileName) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle(title);

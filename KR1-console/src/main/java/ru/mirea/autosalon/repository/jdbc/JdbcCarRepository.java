@@ -12,11 +12,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * JDBC-реализация хранилища автомобилей (таблица {@code cars}).
- */
 public class JdbcCarRepository extends AbstractJdbcRepository implements CarRepository {
-
     private static final String SELECT_CARS =
             "SELECT id, brand, model, manufacture_year, vin, color, price, status FROM cars";
 
@@ -97,11 +93,6 @@ public class JdbcCarRepository extends AbstractJdbcRepository implements CarRepo
                 "поиск автомобиля по VIN");
     }
 
-    /**
-     * Создаёт объект Car из текущей строки ResultSet.
-     *
-     * @param prefix префикс имён столбцов (car_ в запросах с JOIN, пустая строка — в запросах к таблице cars)
-     */
     static Car mapCar(ResultSet resultSet, String prefix) throws SQLException {
         return new Car(
                 resultSet.getLong(prefix + "id"),

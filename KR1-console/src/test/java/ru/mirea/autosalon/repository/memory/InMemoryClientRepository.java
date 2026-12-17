@@ -7,7 +7,6 @@ import java.util.Objects;
 import java.util.Optional;
 
 public class InMemoryClientRepository extends InMemoryCrudRepository<Client> implements ClientRepository {
-
     @Override
     public Optional<Client> findByPhone(String phone) {
         return storage.values().stream().filter(client -> Objects.equals(client.getPhone(), phone)).findFirst();

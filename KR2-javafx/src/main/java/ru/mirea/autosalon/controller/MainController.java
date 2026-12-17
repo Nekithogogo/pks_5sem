@@ -8,15 +8,7 @@ import ru.mirea.autosalon.exception.AutosalonException;
 import ru.mirea.autosalon.ui.Alerts;
 import ru.mirea.autosalon.util.DatabaseManager;
 
- 
-
-
-
-
-
-
 public class MainController {
-
     private final AppContext context;
 
     @FXML
@@ -37,10 +29,9 @@ public class MainController {
 
     @FXML
     private void initialize() {
-         
         requestsController.setOnDataChanged(clientsController::reload);
         clientsController.setOnDataChanged(requestsController::reload);
-         
+
         tabPane.getSelectionModel().selectedItemProperty().addListener((observable, oldTab, newTab) -> {
             if (newTab == statisticsTab) {
                 statisticsController.reload();
@@ -48,7 +39,6 @@ public class MainController {
         });
     }
 
-     
     public void connectAndLoad() {
         DatabaseManager databaseManager = context.databaseManager();
         try {

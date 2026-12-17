@@ -16,16 +16,12 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
- 
-
-
 public class CarService {
-
     public static final int MIN_MANUFACTURE_YEAR = 1990;
     private static final BigDecimal MAX_PRICE = new BigDecimal("1000000000");
     private static final int MAX_TEXT_LENGTH = 50;
     private static final int MAX_COLOR_LENGTH = 30;
-     
+
     private static final Pattern VIN_PATTERN = Pattern.compile("^[A-HJ-NPR-Z0-9]{17}$");
 
     private final CarRepository carRepository;
@@ -42,7 +38,6 @@ public class CarService {
         return carRepository.findAll();
     }
 
-     
     public List<Car> getAvailableForTestDrive() {
         return carRepository.findAll().stream()
                 .filter(Car::isAvailableForTestDrive)
@@ -75,7 +70,6 @@ public class CarService {
         return getById(car.getId());
     }
 
-     
     public void delete(long id) {
         Car car = getById(id);
         List<TestDriveRequest> requests = requestRepository.findByCarId(id);
@@ -85,10 +79,6 @@ public class CarService {
         }
         carRepository.deleteById(id);
     }
-
-     
-
-
 
     private void checkCanLeaveSale(Car car) {
         if (car.isAvailableForTestDrive()) {
@@ -144,7 +134,6 @@ public class CarService {
         }
     }
 
-     
     private void checkVinIsUnique(Car car) {
         carRepository.findByVin(car.getVin())
                 .filter(other -> !other.getId().equals(car.getId()))

@@ -16,12 +16,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
-/**
- * Бизнес-логика работы с клиентами: проверка данных, уникальность, правила удаления.
- */
 public class ClientService {
-
-    /** Тест-драйв доступен только совершеннолетним водителям. */
     public static final int MIN_AGE = 18;
 
     private static final int MAX_NAME_LENGTH = 150;
@@ -71,7 +66,6 @@ public class ClientService {
         return getById(client.getId());
     }
 
-    /** Бизнес-правило: нельзя удалить клиента, у которого есть заявки на тест-драйв (история сохраняется). */
     public void delete(long id) {
         Client client = getById(id);
         List<TestDriveRequest> requests = requestRepository.findByClientId(id);
@@ -82,7 +76,6 @@ public class ClientService {
         clientRepository.deleteById(id);
     }
 
-    /** Приводит ввод к единому виду: лишние пробелы, телефон в формате +7XXXXXXXXXX, email в нижнем регистре. */
     private void normalize(Client client) {
         client.setFullName(collapseSpaces(client.getFullName()));
         client.setPhone(normalizePhone(client.getPhone()));
@@ -92,7 +85,6 @@ public class ClientService {
         client.setLicenseNumber(license == null ? null : license.replaceAll("\\s+", ""));
     }
 
-    /** 8 (916) 123-45-67, 7-916-123-45-67 и +7 916 123 45 67 превращаются в +79161234567. */
     static String normalizePhone(String phone) {
         if (phone == null) {
             return null;
@@ -158,7 +150,6 @@ public class ClientService {
         }
     }
 
-    /** Бизнес-правило: телефон, email и номер водительского удостоверения не могут повторяться у разных клиентов. */
     private void checkUniqueness(Client client) {
         ensureNotTaken(clientRepository.findByPhone(client.getPhone()), client, "Телефон " + client.getPhone());
         if (client.getEmail() != null) {

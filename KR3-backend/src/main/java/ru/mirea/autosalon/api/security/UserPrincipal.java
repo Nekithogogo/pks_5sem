@@ -10,7 +10,6 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.UUID;
 
- 
 public record UserPrincipal(
         UUID id,
         String email,
@@ -19,8 +18,6 @@ public record UserPrincipal(
         boolean enabled,
         boolean passwordChangeRequired,
         Set<Role> roles) implements UserDetails {
-
-     
     public static UserPrincipal from(UserAccount user) {
         return new UserPrincipal(user.getId(), user.getEmail(), user.getDisplayName(),
                 user.getPasswordHash(), user.isEnabled(), user.isPasswordChangeRequired(), Set.copyOf(user.getRoles()));

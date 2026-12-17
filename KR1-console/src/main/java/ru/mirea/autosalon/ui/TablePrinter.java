@@ -2,12 +2,7 @@ package ru.mirea.autosalon.ui;
 
 import java.util.List;
 
-/**
- * Вывод данных в консоль в виде таблицы с рамкой из символов + - |.
- * Ширина столбца подбирается по самому длинному значению, но не больше {@link #MAX_COLUMN_WIDTH}.
- */
 public final class TablePrinter {
-
     private static final int MAX_COLUMN_WIDTH = 40;
 
     private TablePrinter() {
@@ -34,7 +29,6 @@ public final class TablePrinter {
         System.out.println(border);
     }
 
-    /** Обрезает длинный текст и добавляет «...». */
     public static String truncate(String value, int maxLength) {
         if (value == null) {
             return "";

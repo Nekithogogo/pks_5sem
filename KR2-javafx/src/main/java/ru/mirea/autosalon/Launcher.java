@@ -2,15 +2,7 @@ package ru.mirea.autosalon;
 
 import javafx.application.Application;
 
- 
-
-
-
-
-
-
 public final class Launcher {
-
     private Launcher() {
     }
 

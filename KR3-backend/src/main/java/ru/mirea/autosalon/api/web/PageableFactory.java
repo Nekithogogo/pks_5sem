@@ -8,16 +8,27 @@ import ru.mirea.autosalon.api.error.BadRequestException;
 
 import java.util.Map;
 
- 
 @Component
 public class PageableFactory {
     private static final Map<String, String> USER_FIELDS = Map.of(
             "email", "email", "name", "displayName", "created", "createdAt", "updated", "updatedAt");
     private static final Map<String, String> AUDIT_FIELDS = Map.of(
             "occurred", "occurredAt", "actor", "actorEmail", "event", "eventType");
+    private static final Map<String, String> REQUEST_FIELDS = Map.of(
+            "scheduledAt", "scheduledAt", "duration", "durationMinutes", "status", "status",
+            "client", "client.fullName", "car", "car.brand", "createdAt", "createdAt", "externalId", "externalId");
 
-    public Pageable users(int page, int size, String sort) { return create(page, size, sort, USER_FIELDS, "email"); }
-    public Pageable audit(int page, int size, String sort) { return create(page, size, sort, AUDIT_FIELDS, "occurredAt"); }
+    public Pageable users(int page, int size, String sort) {
+        return create(page, size, sort, USER_FIELDS, "email");
+    }
+
+    public Pageable audit(int page, int size, String sort) {
+        return create(page, size, sort, AUDIT_FIELDS, "occurredAt");
+    }
+
+    public Pageable requests(int page, int size, String sort) {
+        return create(page, size, sort, REQUEST_FIELDS, "scheduledAt");
+    }
 
     private Pageable create(int page, int size, String sort, Map<String, String> allowed, String defaultField) {
         if (page < 0) throw new BadRequestException("page не может быть отрицательным");

@@ -6,22 +6,12 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Итоговая статистика автосалона на момент {@link #getGeneratedAt()}.
- * Объект неизменяемый: значения рассчитывает StatisticsService, а консоль и экспорт только читают их.
- */
 public class TestDriveStatistics {
-
     private final LocalDateTime generatedAt;
     private final Map<String, Object> indicators;
     private final Map<TestDriveStatus, Long> requestsByStatus;
     private final Map<String, Long> requestsByBrand;
 
-    /**
-     * @param indicators       показатели «название -> значение» в порядке вывода
-     * @param requestsByStatus количество заявок по каждому статусу
-     * @param requestsByBrand  количество заявок по маркам автомобилей (по убыванию)
-     */
     public TestDriveStatistics(LocalDateTime generatedAt, Map<String, Object> indicators,
                                Map<TestDriveStatus, Long> requestsByStatus, Map<String, Long> requestsByBrand) {
         this.generatedAt = generatedAt;

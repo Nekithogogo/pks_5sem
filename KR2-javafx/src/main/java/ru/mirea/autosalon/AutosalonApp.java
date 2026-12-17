@@ -13,14 +13,7 @@ import ru.mirea.autosalon.exception.AutosalonException;
 import ru.mirea.autosalon.ui.Alerts;
 import ru.mirea.autosalon.ui.ViewLoader;
 
- 
-
-
-
-
-
 public class AutosalonApp extends Application {
-
     private static final Logger LOG = LoggerFactory.getLogger(AutosalonApp.class);
 
     private static final double WINDOW_WIDTH = 1280;
@@ -28,7 +21,6 @@ public class AutosalonApp extends Application {
 
     @Override
     public void start(Stage stage) {
-         
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> showUnexpectedError(error));
 
         AppContext context;
@@ -51,7 +43,6 @@ public class AutosalonApp extends Application {
         stage.setScene(scene);
         stage.show();
 
-         
         MainController mainController = loader.getController();
         mainController.connectAndLoad();
     }

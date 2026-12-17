@@ -8,15 +8,7 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Constructor;
 import java.net.URL;
 
- 
-
-
-
-
-
-
 public final class ViewLoader {
-
     private static final String VIEW_FOLDER = "/ru/mirea/autosalon/view/";
     private static final String STYLESHEET = "/ru/mirea/autosalon/css/app.css";
 
@@ -33,7 +25,6 @@ public final class ViewLoader {
         return loader;
     }
 
-     
     public static <T> T load(FXMLLoader loader) {
         try {
             return loader.load();
@@ -42,7 +33,6 @@ public final class ViewLoader {
         }
     }
 
-     
     public static String stylesheet() {
         URL css = ViewLoader.class.getResource(STYLESHEET);
         if (css == null) {
@@ -51,7 +41,6 @@ public final class ViewLoader {
         return css.toExternalForm();
     }
 
-     
     private static Object createController(Class<?> type, AppContext context) {
         try {
             try {

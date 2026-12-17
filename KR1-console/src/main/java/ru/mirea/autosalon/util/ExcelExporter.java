@@ -31,13 +31,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/**
- * Экспорт в Excel (.xlsx) с помощью библиотеки Apache POI.
- * Книга содержит листы «Заявки на тест-драйв», «Клиенты», «Автомобили» и «Статистика».
- */
 public class ExcelExporter implements DataExporter {
-
-    /** Максимальная ширина столбца: 60 символов (POI измеряет ширину в 1/256 символа). */
     private static final int MAX_COLUMN_WIDTH = 60 * 256;
 
     @Override
@@ -175,7 +169,6 @@ public class ExcelExporter implements DataExporter {
         }
     }
 
-    /** Закрепляет строку заголовка, включает автофильтр и подбирает ширину столбцов. */
     private void finishTable(Sheet sheet, int columnCount, int rowCount) {
         sheet.createFreezePane(0, 1);
         sheet.setAutoFilter(new CellRangeAddress(0, Math.max(rowCount - 1, 0), 0, columnCount - 1));
@@ -185,7 +178,7 @@ public class ExcelExporter implements DataExporter {
     private void autoSizeColumns(Sheet sheet, int columnCount) {
         for (int i = 0; i < columnCount; i++) {
             sheet.autoSizeColumn(i);
-            // Запас под жирный шрифт заголовка и кнопку автофильтра, но не шире MAX_COLUMN_WIDTH
+
             sheet.setColumnWidth(i, Math.min(sheet.getColumnWidth(i) + 5 * 256, MAX_COLUMN_WIDTH));
         }
     }
@@ -226,9 +219,7 @@ public class ExcelExporter implements DataExporter {
         cell.setCellStyle(style);
     }
 
-    /** Стили ячеек создаются один раз на книгу: Excel ограничивает их количество. */
     private static final class Styles {
-
         private final CellStyle header;
         private final CellStyle title;
         private final CellStyle text;
